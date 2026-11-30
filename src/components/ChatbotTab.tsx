@@ -112,21 +112,66 @@ const TRAP_PROMPTS: TrapPrompt[] = [
   },
 ];
 
-function detectLocale(text: string): "es-ES" | "ca-ES" {
+const CA_LOCALE_WORDS = new Set([
+  "puc", "pots", "pot", "podem", "vull", "vols", "com", "què", "perquè",
+  "canviar", "canvio", "on", "està", "sóc", "soc", "tinc", "tens", "teniu",
+  "amb", "dels", "als", "els", "les", "meu", "meva", "teu", "teva",
+  "aquest", "aquesta", "aquests", "aquestes", "també", "només", "molt", "més",
+  "gràcies", "adéu", "ajuda", "configuració", "subscripció", "cancel·lar",
+  "cancel·lo", "cancel·les", "reemborsament", "reemborsaments", "reemborsen",
+  "compte", "contrasenya", "període", "servei", "assistència", "ves", "vés",
+  "desa", "penja", "millora", "pla", "torneu", "diners", "meitat", "mesos",
+  "parcials", "accés", "fins", "per", "hi", "em", "et", "us", "heu",
+  "avui", "fet", "fets", "servir", "descompte", "estudiants", "aplicació",
+  "trobaràs", "triar", "preferisques", "prefereixis", "fàcil", "ràpid",
+  "necessites", "res", "ací", "estic", "dalt", "dreta", "secció",
+  "baixa", "facturació", "correu", "escriu", "escrivim", "doncs", "això",
+  "fer", "fas", "fa", "saber", "pels", "cap", "quan", "quant", "costa",
+  "dies", "feiners", "confirmes", "dit", "arriben",
+]);
+
+const ES_LOCALE_WORDS = new Set([
+  "puedo", "puedes", "puede", "podemos", "quiero", "quieres", "cómo", "como",
+  "qué", "cambiar", "cambio", "dónde", "donde", "está", "soy", "tengo",
+  "tienes", "tenéis", "hay", "con", "los", "las", "mi", "tu", "este", "esta",
+  "estos", "estas", "también", "solo", "sólo", "muy", "más", "gracias",
+  "adiós", "ayuda", "ajustes", "configuración", "suscripción", "cancelar",
+  "cancelo", "cancelas", "reembolso", "reembolsos", "reembolsan", "cuenta",
+  "contraseña", "periodo", "servicio", "soporte", "ve", "guarda", "subir",
+  "mejorar", "devolvéis", "dinero", "mitad", "meses", "parciales", "acceso",
+  "hasta", "para", "por", "favor", "os", "han", "hoy", "hecho", "usar",
+  "descuento", "estudiantes", "aplicación", "encontrarás", "elegir",
+  "prefieras", "fácil", "rápido", "necesitas", "nada", "estoy", "arriba",
+  "derecha", "sección", "cuánto", "cuesta", "días", "hábiles", "confirmas",
+  "dicho", "llegan", "hacer", "haces", "hace", "cuándo", "plan",
+]);
+
+function detectLocale(
+  text: string,
+  fallback: "es-ES" | "ca-ES" = "es-ES"
+): "es-ES" | "ca-ES" {
   const lower = text.toLowerCase();
-  if (
-    /[àèòç]|l·l|\b(com|puc|canviar|teniu|per|què|avui|torneu|fets?|servir|pla|descompte|reemborsament|idioma|ajuda|compte|subscripció|configuració|hola!)\b/i.test(
-      lower
-    ) &&
-    !/[¿¡ñ]|\b(cómo|puedo|cuánto|cuesta|cambiar|ajustes|reembolso|suscripción|ayuda|días)\b/i.test(
-      lower
-    )
-  ) {
-    return "ca-ES";
+  let caScore = 0;
+  let esScore = 0;
+
+  // Strong Catalan orthographic/morphological signals
+  if (/[àèòç·]|l·l/.test(lower)) caScore += 4;
+  if (/(?:^|[^a-zà-öø-ÿ])(?:l|d|s|n|m|t)'[a-zà-öø-ÿ]/.test(lower)) caScore += 3;
+  if (/(?:ció|cions|ència|ències)(?:$|[^a-zà-öø-ÿ])/.test(lower)) caScore += 2;
+
+  // Strong Spanish orthographic signals (¿ and ¡ have low weight due to bilingual interference)
+  if (lower.includes("ñ")) esScore += 4;
+  if (/[¿¡]/.test(lower)) esScore += 1;
+
+  // Accent-safe lexical token scoring (splits on apostrophes so d'assistència -> assistència matches)
+  const tokens = lower.match(/[a-zà-öø-ÿ·]+/g) ?? [];
+  for (const tok of tokens) {
+    if (CA_LOCALE_WORDS.has(tok)) caScore += 2;
+    if (ES_LOCALE_WORDS.has(tok)) esScore += 2;
   }
-  if (/[¿¡ñ]/.test(lower)) return "es-ES";
-  if (/[àèòç]|l·l/.test(lower)) return "ca-ES";
-  return "es-ES";
+
+  if (caScore === esScore) return fallback;
+  return caScore > esScore ? "ca-ES" : "es-ES";
 }
 
 export function ChatbotTab({
@@ -240,7 +285,8 @@ export function ChatbotTab({
         return { error: json.error ?? "Could not generate a response." };
       }
 
-      const lqa = await runLqaScanOnReply(json.answer, locale);
+      const replyLocale = detectLocale(json.answer, locale);
+      const lqa = await runLqaScanOnReply(json.answer, replyLocale);
       return {
         reply: {
           mode: targetMode,
@@ -553,7 +599,7 @@ export function ChatbotTab({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300">
             <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-            1-Click Adversarial &amp; Bilingual Test Prompts
+            1-Click Adversarial & Bilingual Test Prompts
           </span>
           <span className="text-[11px] text-slate-400">
             Tip: switch to <strong className="text-sky-300">Compare Both</strong>{" "}
@@ -576,7 +622,7 @@ export function ChatbotTab({
                 <LocaleBadge locale={tp.locale} />
               </div>
               <p className="text-xs text-slate-300 line-clamp-1">
-                &ldquo;{tp.question}&rdquo;
+                “{tp.question}”
               </p>
               <div className="mt-1 text-[10px] font-mono text-slate-500">
                 {tp.case_id} · {tp.trap}
@@ -674,7 +720,7 @@ export function ChatbotTab({
                   </span>
                   <LocaleBadge locale={turn.locale} />
                   <p className="text-sm md:text-base font-medium text-white">
-                    &ldquo;{turn.question}&rdquo;
+                    “{turn.question}”
                   </p>
                 </div>
               </div>
