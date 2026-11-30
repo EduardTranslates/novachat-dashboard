@@ -259,7 +259,7 @@ export function ChatbotTab({
     [extendedGlossary, extendedRules]
   );
 
-  const requestSingleMode = useCallback(
+const requestSingleMode = useCallback(
     async (
       question: string,
       targetMode: "baseline" | "grounded",
@@ -287,6 +287,22 @@ export function ChatbotTab({
 
       const replyLocale = detectLocale(json.answer, locale);
       const lqa = await runLqaScanOnReply(json.answer, replyLocale);
+      const issues: LqaIssue[] =
+        replyLocale !== locale
+          ? [
+              {
+                id: "CHAT-REPLY",
+                locale,
+                check: "language_mismatch",
+                mqm_category: "Accuracy",
+                severity: "Critical",
+                message: `Expected ${locale} reply, but model switched to ${replyLocale}`,
+                target: json.answer,
+              },
+              ...lqa.issues,
+            ]
+          : lqa.issues;
+
       return {
         reply: {
           mode: targetMode,
@@ -296,7 +312,7 @@ export function ChatbotTab({
           provider: json.provider,
           elapsed_ms: json.elapsed_ms ?? 0,
           replay_notice: json.replay_notice,
-          lqaIssues: lqa.issues,
+          lqaIssues: issues,
           lqaEngine: lqa.engine,
         },
       };
