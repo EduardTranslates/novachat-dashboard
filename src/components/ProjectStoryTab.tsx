@@ -72,6 +72,7 @@ export function ProjectStoryTab({
             ).map((opt) => (
               <button
                 key={opt.id}
+                type="button"
                 onClick={() => setLang(opt.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
                   lang === opt.id
@@ -107,8 +108,8 @@ export function ProjectStoryTab({
         {lang === "es" && (
           <p className="text-sm md:text-base text-slate-300 leading-relaxed max-w-3xl">
             O por qué me inventé una empresa de software y puse a prueba cuatro
-            IAs en español y catalán. Un relato sobre recuperar la capacidad de
-            escribir en prosa después de tanto{" "}
+            IAs en español y catalán. Un relato sobre cómo recuperé la capacidad
+            de escribir en prosa después de tanto{" "}
             <code className="px-1.5 py-0.5 rounded bg-navy-950 border border-navy-700 text-emerald-300 text-xs">
               print(&quot;código&quot;)
             </code>
@@ -118,8 +119,8 @@ export function ProjectStoryTab({
         {lang === "ca" && (
           <p className="text-sm md:text-base text-slate-300 leading-relaxed max-w-3xl">
             O per què em vaig inventar una empresa de programari i vaig posar a
-            prova quatre IA en castellà i català. Un relat sobre recuperar la
-            capacitat d&apos;escriure en prosa després de tant{" "}
+            prova quatre IA en castellà i català. Un relat sobre com vaig
+            recuperar la capacitat d&apos;escriure en prosa després de tant{" "}
             <code className="px-1.5 py-0.5 rounded bg-navy-950 border border-navy-700 text-emerald-300 text-xs">
               print(&quot;codi&quot;)
             </code>
@@ -127,14 +128,14 @@ export function ProjectStoryTab({
           </p>
         )}
 
-        {/* Reader Note with Hyperlinked README */}
+        {/* Reader Note with clickable Overview button & hyperlinked README */}
         <div className="rounded-xl border border-navy-700/90 bg-navy-900/75 px-4 py-3 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
           <Info className="h-4 w-4 text-emerald-300 shrink-0 mt-0.5" />
           {lang === "en" && (
             <p>
               <strong className="text-slate-100">Reader note:</strong> This
               walkthrough is written in plain, accessible language for all
-              readers—and doubles as a live sample of EN / ES / CA
+              readers – and doubles as a live sample of EN / ES / CA
               transcreation. For the full methodology, metrics, and raw audit
               data, check the{" "}
               <button
@@ -164,7 +165,7 @@ export function ProjectStoryTab({
             <p>
               <strong className="text-slate-100">Nota al lector:</strong> Este
               relato está escrito en un lenguaje cercano y divulgativo para todo
-              tipo de lectores —y sirve también como muestra en vivo de
+              tipo de lectores –y sirve también como muestra en vivo de
               transcreación en EN / ES / CA. Para ver la metodología completa,
               las métricas y los datos brutos de la auditoría, consulta el{" "}
               <button
@@ -194,7 +195,7 @@ export function ProjectStoryTab({
             <p>
               <strong className="text-slate-100">Nota al lector:</strong> Aquest
               relat està escrit en un llenguatge planer i divulgatiu per a tota
-              mena de lectors —i serveix també com a mostra en directe de
+              mena de lectors –i serveix també com a mostra en directe de
               transcreació en EN / ES / CA. Per veure la metodologia completa,
               les mètriques i les dades brutes de l&apos;auditoria, consulta el{" "}
               <button
@@ -232,10 +233,10 @@ export function ProjectStoryTab({
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-sky-300">
               {lang === "en"
-                ? "01 · Where the idea came from"
+                ? "01 · Origin of the idea"
                 : lang === "es"
-                ? "01 · De dónde vino la idea"
-                : "01 · D'on va sorgir la idea"}
+                ? "01 · Origen de la idea"
+                : "01 · Origen de la idea"}
             </div>
             <h3 className="text-lg md:text-xl font-semibold text-white">
               {lang === "en"
@@ -250,26 +251,27 @@ export function ProjectStoryTab({
         {lang === "en" && (
           <div className="space-y-3.5 text-sm md:text-[15px] text-slate-300 leading-relaxed">
             <p>
-              Everyone talks about AI replacing translators. Personally, I was
-              much more interested in opening the hood, seeing where AI actually
-              breaks, and where we are needed.
+              While everyone was debating whether AI would drive the common
+              translator to extinction, I was far more interested in popping the
+              hood, checking the engine, and pinpointing exactly where it breaks
+              – and where we&apos;re needed.
             </p>
             <p>
               After seven years in software localization, subtitling, and
-              Linguistic Quality Assurance, I had a hunch: feeding AI chatbots
-              huge cabinets of user manuals might make them more sufferable
-              than some humans in their field, but it won&apos;t magically make
-              them speak good Spanish or Catalan — a language that knows
-              interference (and <em>intraference</em>) well enough.
+              Linguistic Quality Assurance, I had a hunch: stuffing a chatbot
+              with tons of user manuals might make it more sufferable than some
+              humans in its field, but it won&apos;t magically make it speak
+              natural Spanish or Catalan – a language that knows interference
+              (and <em>intraference</em>) well enough.
             </p>
             <p>
               So instead of just{" "}
               <strong className="text-white">LinkedRantIn&apos;</strong> about
               it, I did what any self-respecting{" "}
-              <s className="text-slate-500">language</s> nerd with a DIY
-              mindset would do: I wrestled with Python, invented a fictional
-              SaaS company (<strong className="text-white">NovaChat</strong>),
-              built a real testing lab, and watched four real AI models play the
+              <s className="text-slate-500">language</s> nerd with a DIY mindset
+              would do: I wrestled with Python, invented a fictional SaaS
+              company (<strong className="text-white">NovaChat</strong>), built
+              a real testing lab, and watched four real AI models play the
               weirdest Parcheesi game ever.
             </p>
           </div>
@@ -278,18 +280,19 @@ export function ProjectStoryTab({
         {lang === "es" && (
           <div className="space-y-3.5 text-sm md:text-[15px] text-slate-300 leading-relaxed">
             <p>
-              Todos hablan sobre si la IA nos va a reemplazar como traductores,
-              pero a mí me interesaba más abrir el capó, buscar el fallo y
-              localizar exactamente dónde nos necesitan.
+              Mientras todos debatían si la IA conseguiría extinguir al
+              traductor común, a mí me atraía más la idea de abrir el capó,
+              revisar el motor y localizar exactamente dónde falla y dónde nos
+              necesitan.
             </p>
             <p>
               Tras siete años en localización de software, subtitulación y
-              control de calidad lingüística (LQA), tenía una corazonada: puede
-              que atiborrar a un chatbot con toneladas de manuales de usuario lo
-              haga más tolerable que algunos humanos en su sector, pero no va a
-              conseguir que, por arte de magia, hable con naturalidad español o
-              catalán —una lengua que conoce la interferencia (y la{" "}
-              <em>intraferencia</em>) de sobra.
+              control de calidad lingüística (LQA), tenía una corazonada: si
+              atiborramos a un chatbot con toneladas de manuales de usuario,
+              quizá nos resulte más tolerable que algunos humanos en su sector,
+              pero no va a conseguir que, por arte de magia, hable con
+              naturalidad español o catalán –una lengua que conoce la
+              interferencia (y la <em>intraferencia</em>) de sobra.
             </p>
             <p>
               Así que, en lugar de limitarme a los{" "}
@@ -298,8 +301,8 @@ export function ProjectStoryTab({
               <s className="text-slate-500">lingüista</s> friki con iniciativa
               podía hacer: batallé con Python, me inventé una empresa SaaS
               ficticia (<strong className="text-white">NovaChat</strong>), monté
-              un laboratorio de pruebas real y puse a cuatro modelos reales de IA
-              a jugar la partida de parchís más esperpéntica posible.
+              un laboratorio de pruebas real y puse a cuatro modelos reales de
+              IA a jugar la partida de parchís más esperpéntica posible.
             </p>
           </div>
         )}
@@ -307,18 +310,19 @@ export function ProjectStoryTab({
         {lang === "ca" && (
           <div className="space-y-3.5 text-sm md:text-[15px] text-slate-300 leading-relaxed">
             <p>
-              Tothom parla de si la IA ens substituirà com a traductors, però a
-              mi, personalment, m&apos;interessava molt més obrir el capó,
-              trobar l&apos;avaria i saber on ens necessiten.
+              Mentre tothom debatia si el traductor comú sobreviuria a
+              l&apos;IApocalipsi, a mi m&apos;atreia molt més la idea
+              d&apos;obrir el capó, revisar el motor i localitzar exactament
+              quin és el diagnòstic i què podem aportar.
             </p>
             <p>
               Després de set anys en localització de programari, subtitulació i
-              control de qualitat lingüística (LQA), tenia un pressentiment:
-              afartar un xatbot amb tones de manuals d&apos;usuari potser el fa
-              més tolerable que alguns humans al seu sector, però no aconseguirà
-              per art de màgia que parli amb naturalitat ni castellà ni català
-              —una llengua que coneix la interferència (i la{" "}
-              <em>intraferència</em>) amb escreix.
+              control de qualitat lingüística (LQA), tenia un pressentiment: si
+              afartem un xatbot amb carretades de guies d&apos;usuari,
+              possiblement el tornarem més raonable que uns quants humans al seu
+              sector, però això per si sol no servirà perquè aprengui a parlar
+              fluïdament castellà o català –una llengua que coneix la
+              interferència (i la <em>intraferència</em>) amb escreix.
             </p>
             <p>
               Així que, en comptes de limitar-me als{" "}
@@ -335,7 +339,7 @@ export function ProjectStoryTab({
         )}
       </section>
 
-      {/* Section 2: How It Works */}
+      {/* Section 2: How It Works (Traffic-light badges: 1 rose, 2 amber, 3 emerald) */}
       <section className="rounded-2xl border border-navy-700 bg-navy-800/90 p-6 md:p-7 space-y-4">
         <div className="flex items-start gap-3">
           <div className="h-9 w-9 rounded-xl border border-indigo-400/30 bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0 mt-0.5">
@@ -344,10 +348,10 @@ export function ProjectStoryTab({
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-indigo-300">
               {lang === "en"
-                ? "02 · 3 QA layers, zero jargon"
+                ? "02 · 3 QA stages, zero jargon"
                 : lang === "es"
-                ? "02 · 3 capas de QA, sin jerga"
-                : "02 · 3 capes de QA, sense argot"}
+                ? "02 · 3 fases de QA, sin jerga"
+                : "02 · 3 fases de QA, sense argot"}
             </div>
             <h3 className="text-lg md:text-xl font-semibold text-white">
               {lang === "en"
@@ -361,44 +365,48 @@ export function ProjectStoryTab({
 
         {lang === "en" && (
           <p className="text-sm md:text-[15px] text-slate-300 leading-relaxed">
-            I like to picture it as a three-layer chocolate cake, or better yet,
-            a three-stage quality-control conveyor belt for a multilingual
-            customer support bot — which I put through 6 runs across four AI
-            models using everyday questions and a few cheeky tricks of my own:
+            Even though I like to picture it as a three-layer chocolate cake,
+            imagine it as a multilingual customer support bot moving down a{" "}
+            <strong className="text-white">three</strong>-stage quality-control
+            conveyor belt, where I put it through 6 runs against four AI models
+            using everyday questions and a few cheeky tricks of my own:
           </p>
         )}
         {lang === "es" && (
           <p className="text-sm md:text-[15px] text-slate-300 leading-relaxed">
-            A mí me gusta imaginarlo como una tarta tres chocolates, o mejor aún,
-            como una cinta de control de calidad en tres fases para un bot
-            multilingüe de atención al cliente —que puse a prueba en 6 rondas
-            con cuatro modelos de IA usando preguntas frecuentes y alguna que
-            otra triquiñuela de un servidor:
+            Aunque a mí me guste imaginármelo como una tarta tres chocolates,
+            visualizadlo como un bot multilingüe de atención al cliente pasando
+            por una cinta de control de calidad con{" "}
+            <strong className="text-white">tres</strong> fases, donde lo puse a
+            prueba durante 6 rondas contra cuatro modelos de IA con preguntas
+            habituales y alguna que otra triquiñuela:
           </p>
         )}
         {lang === "ca" && (
           <p className="text-sm md:text-[15px] text-slate-300 leading-relaxed">
-            A mi m&apos;agrada imaginar-m&apos;ho com un pastís de tres
-            xocolates, o encara millor, com una cinta de control de qualitat en
-            tres fases per a un bot multilingüe d&apos;atenció al client —que
-            vaig posar a prova en 6 tandes amb quatre models d&apos;IA fent
-            servir preguntes freqüents i alguns tripijocs d&apos;un servidor:
+            Per molt que a mi m&apos;agradi imaginar-m&apos;ho com un pastís de
+            tres xocolates, visualitzeu-ho com un bot multilingüe d&apos;atenció
+            al client recorrent una cinta de control de qualitat amb{" "}
+            <strong className="text-white">tres</strong> fases, on el vaig posar
+            a prova en <strong className="text-white">sis</strong> tongades
+            contra quatre models d&apos;IA, emprant preguntes freqüents i un
+            reguitzell de tripijocs:
           </p>
         )}
 
         {lang === "en" && (
           <ol className="space-y-3">
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-rose-400/20 border border-rose-400/45 text-rose-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Layer 1 — The Checklist (robot work):
+                  Stage 1 – The Checklist (Python robot work):
                 </strong>{" "}
                 A small Python script checks the mechanical stuff humankind
-                shouldn&apos;t waste time on: broken code variables, UI text
-                that overflows mobile screens, approved glossary terms, missing
+                shouldn&apos;t waste time on: broken code variables, text
+                overflowing the mobile UI, approved glossary terms, missing
                 Spanish{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-sky-200 text-xs">
                   ¿
@@ -407,40 +415,39 @@ export function ProjectStoryTab({
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-rose-200 text-xs">
                   intel.ligència
                 </code>{" "}
-                with a normal dot instead of a middle dot (
+                with a normal dot instead of{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
-                  l·l
-                </code>
-                ).
+                  intel·ligència
+                </code>{" "}
+                with a middle dot.
               </div>
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Layer 2 — The Stress Test (with an AI referee):
+                  Stage 2 – The Stress Test (with an AI referee):
                 </strong>{" "}
-                Next, I set up a realistic scenario with four different models
-                facing real customer questions and a few cheeky tricks of my
-                own.
+                Next, I set up a realistic scenario with four models facing real
+                customer questions and a few cheeky traps.
               </div>
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-emerald-400/20 border border-emerald-400/45 text-emerald-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Layer 3 — Bilingual Human Review (the white-glove test):
+                  Stage 3 – Bilingual Human Review (the white-glove test):
                 </strong>{" "}
                 Finally, I sat down and read all 72 model replies myself, in an
                 attempt to justify my linguistics studies. No skipping, no
-                guessing — catching subtle grammar slips, unnatural phrasing,
-                and extrapolations that need a human Product Owner&apos;s call (
+                guessing – catching subtle grammar slips, unnatural phrasing,
+                and extrapolations that require a Product Owner&apos;s call (
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-violet-200 text-xs">
                   QUERY
                 </code>
@@ -454,16 +461,16 @@ export function ProjectStoryTab({
         {lang === "es" && (
           <ol className="space-y-3">
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-rose-400/20 border border-rose-400/45 text-rose-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 1 — El checklist (el trabajo robótico):
+                  Fase 1 – El checklist (el trabajo robótico):
                 </strong>{" "}
                 Un pequeño script de Python revisa lo mecánico en lo que la
                 humanidad no debería perder el tiempo: variables de código
-                rotas, textos de interfaz que se desbordan en móvil, términos de
+                rotas, texto que se desborda en la interfaz móvil, términos de
                 glosario, signos de apertura{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-sky-200 text-xs">
                   ¿
@@ -472,46 +479,46 @@ export function ProjectStoryTab({
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-rose-200 text-xs">
                   intel.ligència
                 </code>{" "}
-                con un punto normal en vez del punto volado (
+                con un punto normal en vez de{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
-                  l·l
-                </code>
-                ).
+                  intel·ligència
+                </code>{" "}
+                con punto volado.
               </div>
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 2 — La prueba de estrés (con una IA como árbitro):
+                  Fase 2 – La prueba de estrés (con una IA como árbitro):
                 </strong>{" "}
                 Después, planteé un escenario realista con cuatro modelos
-                diferentes enfrentándose a dudas reales de un cliente y a las
-                triquiñuelas de un servidor.
+                enfrentándose a dudas reales de un cliente y a las triquiñuelas
+                de un servidor.
               </div>
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-emerald-400/20 border border-emerald-400/45 text-emerald-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 3 — Revisión humana bilingüe (la prueba del algodón):
+                  Fase 3 – Revisión humana bilingüe (la prueba del algodón):
                 </strong>{" "}
                 Por último, me senté a leer yo mismo las 72 respuestas, en un
                 intento de justificar mis estudios de lingüística. Sin saltarme
-                nada, sin suponer nada —detectando fallos sutiles de gramática,
+                nada, sin suponer nada –detectando fallos sutiles de gramática,
                 falta de naturalidad y extrapolaciones que requieren consultar
                 al Product Owner (
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-violet-200 text-xs">
                   QUERY
                 </code>
-                ), mientras medía cuánto tiempo nos queda hasta que un ejército
-                de chatbots nos esclavice.
+                ), mientras calculaba cuánto tiempo nos queda hasta que un
+                ejército de chatbots nos esclavice.
               </div>
             </li>
           </ol>
@@ -520,17 +527,17 @@ export function ProjectStoryTab({
         {lang === "ca" && (
           <ol className="space-y-3">
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-rose-400/20 border border-rose-400/45 text-rose-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 1 — El checklist (la feina robòtica):
+                  Fase 1 – El checklist (la feina robòtica):
                 </strong>{" "}
                 Un petit script de Python revisa tot allò mecànic en què la
                 humanitat no hauria de perdre el temps: variables de codi
-                trencades, textos d&apos;interfície que es desborden al mòbil,
-                termes de glossari, signes d&apos;obertura{" "}
+                trencades, text que es desborda a la interfície mòbil, termes de
+                glossari, signes d&apos;obertura{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-sky-200 text-xs">
                   ¿
                 </code>{" "}
@@ -538,7 +545,11 @@ export function ProjectStoryTab({
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-rose-200 text-xs">
                   intel.ligència
                 </code>{" "}
-                amb un punt normal en comptes del punt volat (
+                amb un punt normal en comptes d&apos;
+                <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
+                  intel·ligència
+                </code>{" "}
+                amb el punt volat (
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                   l·l
                 </code>
@@ -547,37 +558,37 @@ export function ProjectStoryTab({
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 2 — La prova d&apos;estrès (amb una IA com a àrbitre):
+                  Fase 2 – La prova d&apos;estrès (amb una IA com a àrbitre):
                 </strong>{" "}
-                Després, vaig plantejar un escenari realista amb quatre models
-                diferents enfrontant-se a dubtes reals d&apos;un client i als
-                tripijocs d&apos;un servidor.
+                Després, vaig plantejar un escenari versemblant, on quatre
+                models havien de fer front als dubtes concrets d&apos;un client
+                i als embolics d&apos;un humil servidor.
               </div>
             </li>
 
             <li className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex items-start gap-3.5">
-              <span className="h-6 w-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="h-6 w-6 rounded-full bg-emerald-400/20 border border-emerald-400/45 text-emerald-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <div className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-white">
-                  Capa 3 — Revisió humana bilingüe (la prova del cotó):
+                  Fase 3 – Revisió humana bilingüe (la prova del cotó):
                 </strong>{" "}
                 Finalment, em vaig asseure a llegir jo mateix les 72 respostes,
                 en un intent de justificar els meus estudis de lingüística.
-                Sense saltar-me res, sense suposar res —detectant relliscades
-                subtils de gramàtica, manca de naturalitat i extrapolacions que
-                cal consultar al Product Owner (
+                Sense saltar-me res, sense suposar res –identificant errades
+                gramaticals subtils, manca de naturalitat i extrapolacions que
+                cal consultar amb el <em>Product Owner</em> (
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-violet-200 text-xs">
                   QUERY
                 </code>
-                ); calculant quant de temps ens queda fins que ens esclavitzi
-                un exèrcit de xatbots.
+                ), mentre estimava quant de temps ens queda fins que ens
+                esclavitzi un exèrcit de xatbots.
               </div>
             </li>
           </ol>
@@ -612,45 +623,48 @@ export function ProjectStoryTab({
           <ul className="space-y-3 text-sm md:text-[15px] text-slate-300 leading-relaxed">
             <li className="rounded-xl border border-rose-500/25 bg-rose-500/[0.05] p-4">
               <strong className="text-rose-200">
-                Without a manual, AIs become SmartA(I)sses: confidently wrong.
+                Without a manual, models become confidently wrong SmartA(I)sses.
               </strong>{" "}
-              In the ungrounded Flash-Lite baseline, the chatbot cheerfully
-              invented a €12 Pro plan, promised a non-existent 50% student
-              discount, or exiled users to Never-Menu Land (8 Critical
-              hallucinations in 12 questions).
+              The ungrounded Flash-Lite{" "}
+              <s className="text-slate-500">walk of shame</s> baseline featured
+              a whimsical €12 Pro plan, a fanciful 50% student discount, and
+              gratuitous tickets to Never-Menu Land (8 Critical hallucinations
+              in 12 questions).
             </li>
 
             <li className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4">
               <strong className="text-emerald-200">
-                Give them the facts, and critical factual hallucinations
-                vanished in this test.
+                Give them the facts, and critical hallucinations vanished.
               </strong>{" "}
-              Once real policies and the UI menu map were added to the prompt,
-              Critical factual hallucinations dropped from 8 in the baseline to
-              0 across all 5 grounded runs on 4 models.
+              Once I handed the models real policies and a UI menu map,{" "}
+              <strong className="text-white">critical</strong> factual
+              hallucinations dropped from{" "}
+              <strong className="text-white">8</strong> in the baseline run to{" "}
+              <strong className="text-white">0</strong> across all five grounded
+              runs on the four models.
             </li>
 
             <li className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.06] p-4 space-y-2">
               <p>
                 <strong className="text-indigo-200">
                   &ldquo;Large Language Model&rdquo; doesn&apos;t necessarily
-                  mean &ldquo;Precise Language Model.&rdquo;
+                  mean &ldquo;Right Language Model.&rdquo;
                 </strong>{" "}
-                Even with the right facts, three distinct problems kept
-                surfacing:
+                Even with the correct facts, there were three recurring
+                problems:
               </p>
               <p>
-                <strong className="text-white">First,</strong> Spanish kept
-                bleeding into Catalan—mixing Spanish menu names into Catalan
-                sentences.
+                <strong className="text-white">First,</strong> Spanish menu
+                names kept sneaking into Catalan replies.
               </p>
               <p>
-                <strong className="text-white">Second,</strong> Spanish-specific
-                forms (Castilianisms like{" "}
+                <strong className="text-white">Second,</strong> they scored some
+                Spanish loan <s className="text-slate-500">goals</s> words;
+                Castilianisms like{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   reembolsen
-                </code>
-                ) appeared where Catalan was required.
+                </code>{" "}
+                stormed into the Catalan area.
               </p>
               <p>
                 <strong className="text-white">Third,</strong> models clung to
@@ -658,35 +672,36 @@ export function ProjectStoryTab({
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   vés
                 </code>
-                ) abolished in the 2016 IEC spelling reform—Gemini was still in
-                language school when that rule changed.
+                ) abolished under the 2016 IEC (
+                <em>Institute for Catalan Studies</em>) spelling reform – way
+                before Gemini took its A1 language test.
               </p>
             </li>
 
             <li className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4">
               <strong className="text-amber-200">
-                The grand finale belonged to human review.
+                The human check, the cherry on top.
               </strong>{" "}
-              Two sneaky Catalan grammar errors walked right past all automated
-              checks: a clitic pronoun twisting the wrong way (
+              Two sneaky Catalan grammar errors dodged the code: a mutant clitic
+              pronoun (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
                 se&apos;te cobrarà
-              </code>{" "}
-              when it should be{" "}
+              </code>
+              ) when it should be{" "}
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 se&apos;t cobrarà
               </code>
-              ), and a model defaulting to first-person plural—telling users
-              &ldquo;we&apos;re writing to support you&rdquo; (
+              , and a model that – in a first-person empathy outburst – promised
+              the user that &ldquo;we write to support&rdquo; (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
                 escrivim
               </code>
-              ) instead of commanding them to do it themselves (
+              ) instead of telling them to do it themselves (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 escriu
               </code>
-              ). Code catches what it&apos;s able to identify, but the human eye
-              is essential to ensure accuracy and authenticity.
+              ). Code only catches what it can identify, but the human eye
+              remains essential for accuracy and authenticity.
             </li>
           </ul>
         )}
@@ -698,10 +713,11 @@ export function ProjectStoryTab({
                 Sin manual, las IAs tienden a la cuñadIA: se equivocan con un
                 descaro pasmoso.
               </strong>{" "}
-              En la ejecución sin guía de Flash-Lite, el chatbot se inventaba
-              alegremente un plan Pro de 12 €, prometía un falso descuento del
-              50 % para estudiantes o desterraba a los usuarios al país de No
-              Encaja Más (8 alucinaciones críticas en 12 preguntas).
+              En la ejecución sin <s className="text-slate-500">sentido</s>{" "}
+              guía de Flash-Lite, el chatbot se inventaba alegremente un plan
+              Pro de 12 €, prometía un falso descuento del 50 % para estudiantes
+              o desterraba a los usuarios al país de No Encaja Más (8
+              alucinaciones críticas en 12 preguntas).
             </li>
 
             <li className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4">
@@ -709,32 +725,34 @@ export function ProjectStoryTab({
                 Con los datos, las alucinaciones críticas desaparecieron.
               </strong>{" "}
               En cuanto proporcioné a los modelos las reglas reales y el mapa de
-              menús, las alucinaciones factuales críticas bajaron de 8 en la
-              ejecución base a 0 en las 5 ejecuciones con contexto sobre 4
-              modelos.
+              menús, disminuyeron las alucinaciones factuales críticas de{" "}
+              <strong className="text-white">8</strong> en la ejecución base a{" "}
+              <strong className="text-white">0</strong> en las cinco ejecuciones
+              con contexto sobre los cuatro modelos.
             </li>
 
             <li className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.06] p-4 space-y-2">
               <p>
                 <strong className="text-indigo-200">
-                  «Modelo Extenso de Lenguaje» no implica necesariamente
-                  «Modelo Exacto de Lenguaje».
+                  «Modelo Extenso de Lenguaje» no implica necesariamente «Modelo
+                  Exacto de Lenguaje».
                 </strong>{" "}
-                Incluso con los datos correctos, seguían apareciendo tres
-                problemas evidentes:
+                Incluso con los datos correctos, se repetían tres problemas
+                evidentes:
               </p>
               <p>
                 <strong className="text-white">Primero,</strong> se colaban
-                términos en español en la versión en catalán, mezclando nombres
-                de menú en español dentro de frases en catalán.
+                nombres de menú en español dentro de algunas frases en la
+                versión en catalán.
               </p>
               <p>
-                <strong className="text-white">Segundo,</strong> se colaban
-                castellanismos (como{" "}
+                <strong className="text-white">Segundo,</strong> se comían algún
+                gol en <em>catanyol</em>; castellanismos en claro fuera de juego
+                como{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   reembolsen
-                </code>
-                ) donde tocaba escribir en catalán.
+                </code>{" "}
+                lograron batir la portería catalana.
               </p>
               <p>
                 <strong className="text-white">Tercero,</strong> los modelos se
@@ -742,36 +760,36 @@ export function ProjectStoryTab({
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   vés
                 </code>
-                ) abolidos en la reforma ortográfica del IEC de 2016 —cuando
-                Gemini todavía estaba en la escuela de idiomas.
+                ) abolidos en la reforma ortográfica del IEC de 2016 –cuando
+                Gemini aún tenía que aprobar el A1 de lengua.
               </p>
             </li>
 
             <li className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4">
               <strong className="text-amber-200">
-                El broche de oro le tocó a la revisión humana.
+                La revisión humana siempre gana.
               </strong>{" "}
-              Dos furtivos errores de gramática catalana consiguieron burlar
-              todo el código: un pronombre clítico retorcido al revés (
+              Dos <em>sigilosos</em> errores de gramática catalana consiguieron
+              burlar al código: un pronombre clítico mutante (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
                 se&apos;te cobrarà
-              </code>{" "}
-              cuando debería ser{" "}
+              </code>
+              ) cuando debería ser{" "}
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 se&apos;t cobrarà
-              </code>
-              ) y un modelo tirando de primera persona del plural —diciéndoles a
-              los usuarios «escribimos a soporte» (
+              </code>{" "}
+              y un modelo tirando de empatía y de 1.ª persona del plural:
+              prometiéndole al usuario que «escribimos a soporte» (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
                 escrivim
               </code>
-              ) en lugar de darles la orden de hacerlo ellos mismos (
+              ) en lugar de pedirle que lo hiciera por su cuenta (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 escriu
               </code>
-              ). El código caza lo que puede identificar, pero el ojo humano
-              sigue siendo imprescindible para garantizar precisión y
-              naturalidad.
+              ). El código solo caza lo que puede identificar, así que el ojo
+              humano sigue siendo imprescindible para garantizar naturalidad y
+              precisión.
             </li>
           </ul>
         )}
@@ -783,10 +801,11 @@ export function ProjectStoryTab({
                 Sense manual, les IA tendeixen a la cunyadIA: s&apos;equivoquen
                 sense vergonya ni recança.
               </strong>{" "}
-              A l&apos;execució sense guiatge de Flash-Lite, el xatbot
-              s&apos;inventava de bon grat un pla Pro de 12 €, prometia un fals
-              descompte del 50 % per a estudiants o desterrava els usuaris al
-              país de Mai Menús (8 al·lucinacions crítiques en 12 preguntes).
+              A l&apos;execució sense <s className="text-slate-500">sentit</s>{" "}
+              guiatge de Flash-Lite, el xatbot s&apos;inventava de bon grat un
+              pla Pro de 12 €, prometia un fals descompte del 50 % per a
+              estudiants o desterrava els usuaris al país de Mai Menús (8
+              al·lucinacions crítiques en 12 preguntes).
             </li>
 
             <li className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4">
@@ -794,9 +813,10 @@ export function ProjectStoryTab({
                 Amb les dades, les al·lucinacions crítiques van desaparèixer.
               </strong>{" "}
               Tan bon punt vaig passar als models les regles reals i el mapa de
-              menús, les al·lucinacions factuals crítiques van baixar de 8 a la
-              prova base fins a 0 en totes 5 execucions amb context sobre 4
-              models.
+              menús, les al·lucinacions factuals crítiques van baixar de{" "}
+              <strong className="text-white">8</strong> a l&apos;execució base
+              fins a <strong className="text-white">0</strong> en les cinc
+              execucions amb context sobre els quatre models.
             </li>
 
             <li className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.06] p-4 space-y-2">
@@ -805,55 +825,60 @@ export function ProjectStoryTab({
                   «Model de Llenguatge Extens» no implica necessàriament «Model
                   de Llenguatge Excels».
                 </strong>{" "}
-                Fins i tot amb les dades correctes, continuaven apareixent tres
-                problemes evidents:
+                Fins i tot amb les dades correctes, hi havia tres problemes que
+                persistien:
               </p>
               <p>
-                <strong className="text-white">Primer,</strong> es colaven
-                termes en castellà a la versió en català, barrejant noms de
-                menú en castellà enmig de frases en català.
+                <strong className="text-white">Primer,</strong>{" "}
+                s&apos;esmunyien noms de menú en castellà en diverses línies de
+                la versió en català.
               </p>
               <p>
-                <strong className="text-white">Segon,</strong> es colaven
-                castellanismes (com{" "}
+                <strong className="text-white">Segon,</strong> s&apos;anotaven
+                autogols en <em>catanyol</em>; castellanismes en clar fora de
+                joc com{" "}
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   reembolsen
-                </code>
-                ) allà on tocava escriure en català.
+                </code>{" "}
+                van batre la porteria catalana.
               </p>
               <p>
                 <strong className="text-white">Tercer,</strong> els models
-                s&apos;arrapaven a accents diacrítics (
+                s&apos;arrapaven als accents diacrítics (
                 <code className="px-1.5 py-0.5 rounded bg-navy-950 text-indigo-200 text-xs">
                   vés
                 </code>
-                ) abolits en la reforma ortogràfica de l&apos;IEC del 2016 —quan
-                Gemini encara anava a l&apos;escola d&apos;idiomes.
+                ) abolits en la reforma ortogràfica de l&apos;IEC del 2016 –quan
+                la Gemini encara no s&apos;havia tret l&apos;A1 de llengua.
               </p>
             </li>
 
             <li className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4">
               <strong className="text-amber-200">
-                La revisió humana hi va posar la cirereta.
+                La revisió humana és la que mana.
               </strong>{" "}
-              Dos errors furtius de gramàtica catalana van eludir tot el codi:
-              un pronom feble regirat (
+              Dues errades de gramàtica catalana van aconseguir burlar el codi:
+              un pronom feble mutant (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
                 se&apos;te cobrarà
-              </code>{" "}
-              quan hauria de ser{" "}
+              </code>
+              ) en comptes de{" "}
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 se&apos;t cobrarà
+              </code>{" "}
+              i un model canviant a la 1a persona del plural (
+              <code className="px-1.5 py-0.5 rounded bg-navy-950 text-amber-200 text-xs">
+                escrivim
               </code>
-              ) i un model tirant de primera persona del plural —dient als
-              usuaris «escrivim al servei d&apos;assistència» en lloc de
-              donar-los l&apos;ordre de fer-ho ells mateixos (
+              ) en un rampell d&apos;empatia amb l&apos;usuari, prometent-li que
+              «escrivim al servei d&apos;assistència» en lloc de demanar-li que
+              ho fes pel seu compte (
               <code className="px-1.5 py-0.5 rounded bg-navy-950 text-emerald-200 text-xs">
                 escriu
               </code>
-              ). El codi caça allò que pot identificar, però l&apos;ull humà
-              continua sent cabdal per a garantir la precisió i
-              l&apos;autenticitat.
+              ). El codi només pot caçar allò que pot identificar, així que
+              l&apos;ull humà continua sent cabdal per garantir naturalitat i
+              precisió.
             </li>
           </ul>
         )}
@@ -891,14 +916,14 @@ export function ProjectStoryTab({
             </p>
             <p>
               If you ask senior translators to hunt for double spaces, broken
-              placeholders, or obvious glossary mistakes one by one, you burn
-              their time and their sanity. On the flip side, if you trust full
-              automation blindly, subtle grammar slips and unnatural phrasing
-              might end up in front of an already doubtful user.
+              placeholders, or obvious glossary mistakes one by one, you&apos;ll
+              burn their time and their sanity. On the flip side, blindly
+              trusting full automation can lead to unnatural phrasing, a subtle
+              grammar slip, or a swift customer switch... to another app.
             </p>
             <p className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] p-4 text-slate-100 font-medium">
               NovaChat is my blueprint for the sweet spot in between: automate
-              the predictable and humanize the unpredictable.
+              the predictable and save our brainpower for the unpredictable.
             </p>
           </div>
         )}
@@ -906,21 +931,20 @@ export function ProjectStoryTab({
         {lang === "es" && (
           <div className="space-y-3.5 text-sm md:text-[15px] text-slate-300 leading-relaxed">
             <p>
-              En equipos reales de IA y localización, el tiempo es el recurso
-              más valioso.
+              En equipos de localización e IA reales, el recurso más valioso es
+              el tiempo.
             </p>
             <p>
-              Si pones a traductores sénior a cazar dobles espacios, variables
-              rotas o errores de glosario uno por uno, acabas con su tiempo y su
-              salud mental. Por otro lado, si confías ciegamente en la
-              automatización total, un usuario que ya venía con dudas de antes
-              puede acabar con un despiste gramatical o una frase antinatural en
-              su pantalla.
+              Poner a traductores sénior a cazar dobles espacios, variables
+              rotas o errores de glosario de uno en uno equivale a acabar con su
+              tiempo y con su salud mental. Por otro lado, confiar ciegamente en
+              la automatización total puede culminar en una frase antinatural o
+              una patada gramatical en la cara de un patidifuso usuario.
             </p>
             <p className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] p-4 text-slate-100 font-medium">
-              NovaChat es mi hoja de ruta para trabajar en el punto óptimo:
-              automatizar lo predecible y reservar nuestro intelecto para los
-              matices, el criterio y la cultura.
+              NovaChat es mi hoja de ruta para llegar al punto óptimo:
+              automatizar lo predecible y reservar nuestro intelecto para lo
+              impredecible.
             </p>
           </div>
         )}
@@ -932,52 +956,52 @@ export function ProjectStoryTab({
               més valuós.
             </p>
             <p>
-              Si poses traductors sènior a caçar dobles espais, variables
-              trencades o errors de glossari un per un, esgotes el seu temps i
-              la seva salut mental. D&apos;altra banda, si confies cegament en
-              l&apos;automatització total, un usuari que ja venia amb dubtes
-              abans pot acabar amb una patinada gramatical o una frase
-              antinatural a la seva pantalla.
+              Posar traductors sènior a enxampar dobles espais, variables
+              trencades o errors de glossari un per un equival a esgotar el seu
+              temps i la seva salut mental. D&apos;altra banda, confiar
+              cegament en l&apos;automatització total pot acabar en una oració
+              sense cap ni peus o una patinada gramatical fotent enlaire
+              l&apos;experiència de l&apos;usuari.
             </p>
             <p className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] p-4 text-slate-100 font-medium">
-              NovaChat és el meu full de ruta per a treballar al punt òptim:
+              NovaChat és el meu full de ruta per arribar al punt òptim:
               automatitzar allò previsible i reservar el nostre intel·lecte per
-              als matisos, el criteri i la cultura.
+              a allò impredictible.
             </p>
           </div>
         )}
       </section>
 
-      {/* Footer Card: Honest Limits & The Human Behind It */}
+      {/* Footer Card: Limitations & Authorship */}
       <section className="rounded-2xl border border-navy-700 bg-navy-850/95 p-6 md:p-7 space-y-5">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
           <User className="h-4 w-4 text-sky-400" />
           {lang === "en"
-            ? "Honest Limits & The Human Behind It"
+            ? "Limitations and Authorship"
             : lang === "es"
-            ? "Límites razonables y el humano detrás de esto"
-            : "Límits raonables i l'humà que hi ha al darrere"}
+            ? "Limitaciones y quién ha creado esto"
+            : "Limitacions i qui ha creat això"}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300 leading-relaxed">
           <div className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 space-y-2">
             <div className="text-xs font-mono uppercase tracking-wider text-violet-300 font-semibold">
               {lang === "en"
-                ? "Scope, Honest Limits & Authorship"
+                ? "Honest Limits and Scope"
                 : lang === "es"
-                ? "Alcance, límites razonables y autoría"
-                : "L'abast, límits raonables i autoria"}
+                ? "Autoría, alcance y límites razonables"
+                : "Autoria, abast i límits raonables"}
             </div>
             {lang === "en" && (
               <>
                 <p className="text-xs md:text-sm text-slate-300">
-                  NovaChat is a small, reproducible{" "}
-                  <strong className="text-white">method demo</strong>, not a
-                  massive market benchmark. I chose 12 cases precisely because I
-                  wanted to personally audit 100% of the 72 answers. Quality
-                  first, quantity later. And since I wrote the questions, rules,
-                  and traps myself, treat the scores as a proof of method rather
-                  than an indisputable model ranking.
+                  NovaChat is a small, reproducible method demo, not a massive
+                  market <em>benchmark</em>. I chose 12 cases precisely because
+                  I wanted to personally audit 100% of the 72 answers. Quality
+                  over quantity. Since I wrote the questions, rules, and traps
+                  myself, treat the scores as{" "}
+                  <strong className="text-white">proof of method</strong> rather
+                  than an indisputable ranking of the models.
                 </p>
                 <p className="text-xs text-slate-400 pt-1 border-t border-navy-800">
                   <strong className="text-slate-200">Authorship note:</strong> I
@@ -991,14 +1015,14 @@ export function ProjectStoryTab({
             {lang === "es" && (
               <>
                 <p className="text-xs md:text-sm text-slate-300">
-                  NovaChat es una{" "}
-                  <strong className="text-white">demostración de método</strong>{" "}
-                  pequeña y reproducible, no un <em>benchmark</em> masivo de
-                  mercado. Elegí 12 casos precisamente porque quería auditar
-                  personalmente el 100 % de las 72 respuestas. Calidad primero,
-                  cantidad después. Y como las preguntas, las reglas y las
-                  trampas las escribí yo mismo, tómate las puntuaciones como una
-                  prueba de método y no como un ranking de modelos indiscutible.
+                  NovaChat es una pequeña demostración de método reproducible,
+                  no un <em>benchmark</em> masivo de mercado. Elegí 12 casos
+                  precisamente porque quería auditar personalmente el 100 % de
+                  las 72 respuestas. Más vale calidad que cantidad. Como yo
+                  mismo escribí las preguntas, las reglas y las trampas, tomaos
+                  las puntuaciones como{" "}
+                  <strong className="text-white">prueba de método</strong> y no
+                  como un ranking indiscutible de los modelos.
                 </p>
                 <p className="text-xs text-slate-400 pt-1 border-t border-navy-800">
                   <strong className="text-slate-200">Nota de autoría:</strong>{" "}
@@ -1013,14 +1037,14 @@ export function ProjectStoryTab({
             {lang === "ca" && (
               <>
                 <p className="text-xs md:text-sm text-slate-300">
-                  NovaChat és una{" "}
-                  <strong className="text-white">demostració de mètode</strong>{" "}
-                  petita i reproduïble, no un <em>benchmark</em> massiu de
-                  mercat. Vaig triar 12 casos precisament perquè volia auditar
-                  personalment les 72 respostes. Qualitat primer, quantitat
-                  després. I com que les preguntes, les regles i les trampes les
-                  vaig escriure jo mateix, pren-te les puntuacions com una prova
-                  de mètode i no com un rànquing de models indiscutible.
+                  NovaChat és una petita demostració de mètode reproduïble, no
+                  un <em>benchmark</em> massiu de mercat. Vaig triar 12 casos
+                  justament perquè volia auditar personalment el 100 % de les 72
+                  respostes. Millor qualitat que quantitat. Com que les
+                  preguntes, les regles i les trampes les vaig escriure jo
+                  mateix, preneu-vos les puntuacions com a{" "}
+                  <strong className="text-white">prova de mètode</strong> i no
+                  com un rànquing de models inapel·lable.
                 </p>
                 <p className="text-xs text-slate-400 pt-1 border-t border-navy-800">
                   <strong className="text-slate-200">Nota d&apos;autoria:</strong>{" "}
@@ -1028,8 +1052,8 @@ export function ProjectStoryTab({
                   trampes adversàries, el glossari bilingüe, la rúbrica del
                   jutge i les comprovacions en Python, i vaig auditar el 100 %
                   de les respostes; vaig fer servir eines d&apos;IA com a suport
-                  a la programació per accelerar l&apos;estructura de la
-                  interfície web en Next.js.
+                  a la programació per accelerar el muntatge de la interfície
+                  web en Next.js.
                 </p>
               </>
             )}
@@ -1037,49 +1061,63 @@ export function ProjectStoryTab({
 
           <div className="rounded-xl border border-navy-700/80 bg-navy-900/60 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="text-xs font-mono uppercase tracking-wider text-sky-300 font-semibold">
-                {lang === "en"
-                  ? "Who built this"
-                  : lang === "es"
-                  ? "Quién lo ha creado"
-                  : "Qui ho ha creat"}
+              {/* No forced uppercase class so wordplay renders accurately */}
+              <div className="text-xs font-mono tracking-wider text-sky-300 font-semibold">
+                {lang === "en" && (
+                  <>
+                    THE HUMAN IN THE BACK
+                    <span className="font-bold text-emerald-300">GROUNDING</span>
+                  </>
+                )}
+                {lang === "es" && (
+                  <>
+                    EL ALGUIEN TRAS EL ALGO
+                    <s className="text-slate-500">RITMO</s>
+                  </>
+                )}
+                {lang === "ca" && (
+                  <>
+                    L&apos;AUTOR <s className="text-slate-500">MATISADOR</s>
+                  </>
+                )}
               </div>
               {lang === "en" && (
                 <p className="text-xs md:text-sm text-slate-300">
                   I&apos;m <strong className="text-white">Eduard Aliod</strong>,
                   born and raised in Reus (Catalonia). A passionate musician and
-                  full-time restless language geek who realized two months ago
-                  that he wasn&apos;t geeky enough and that scrolling through
-                  Netflix wasn&apos;t as fun as scrolling through syntax errors.
-                  I bridge classic localization (subtitling, UI, musical
-                  adaptation) with transcreation and AI evaluation (LQA,
-                  auditing, red teaming, multimodal).
+                  restless language geek who realized in September 2026 that he
+                  still wasn&apos;t geeky enough, and that aimlessly scrolling
+                  through Netflix wasn&apos;t nearly as fun as aimlessly
+                  scrolling through syntax errors. I bridge classic localization
+                  (subtitling, UI, musical adaptation) with transcreation and AI
+                  evaluation (LQA, auditing, <em>red-teaming</em>, multimodal).
                 </p>
               )}
               {lang === "es" && (
                 <p className="text-xs md:text-sm text-slate-300">
                   Soy <strong className="text-white">Eduard Aliod</strong>,
-                  nacido y criado en Reus (Cataluña). Músico apasionado e
-                  inveterado friki lingüístico, que hace un par de meses se dio
-                  cuenta de que todavía no era lo bastante friki y de que vagar
-                  sin rumbo por Netflix no molaba tanto como vagar entre errores
-                  de sintaxis. Tiendo puentes entre la localización clásica
-                  (subtitulación, interfaces de usuario, adaptación musical), la
-                  transcreación y la evaluación de IA (LQA, auditorías,{" "}
-                  <em>red-teaming</em>, multimodal).
+                  nacido y criado en Reus (Cataluña). Gandul frustrado, músico
+                  apasionado y friki lingüístico inveterado, que se dio cuenta
+                  en septiembre de 2026 de que todavía no era lo bastante friki,
+                  y de que vagar sin rumbo por Netflix no molaba tanto como
+                  vagar sin rumbo entre errores de sintaxis. Tiendo puentes
+                  entre la localización clásica (subtitulación, interfaces de
+                  usuario, adaptación musical), la transcreación y la evaluación
+                  de IA (LQA, auditorías, <em>red-teaming</em>, multimodal).
                 </p>
               )}
               {lang === "ca" && (
                 <p className="text-xs md:text-sm text-slate-300">
                   Soc l&apos;
                   <strong className="text-white">Eduard Aliod</strong>, nascut i
-                  criat a Reus (Catalunya). Músic apassionat i friki lingüístic
-                  inveterat, que fa un parell de mesos es va adonar que encara
-                  no era prou friki i que vagarejar per Netflix no molava tant
-                  com vagarejar entre errors de sintaxi. Faig de pont entre la
-                  localització clàssica (subtitulació, interfícies, adaptació
-                  musical), la transcreació i l&apos;avaluació d&apos;IA (LQA,
-                  auditoria, <em>red-teaming</em>, multimodal).
+                  criat a Reus (Catalunya). Gandul frustrat, músic apassionat i
+                  friki lingüístic inveterat, que el setembre de 2026 es va
+                  adonar que encara no era prou friki i que vagarejar per
+                  Netflix no molava tant com vagarejar entre errors de sintaxi.
+                  Faig de pont entre la localització clàssica (subtitulació,
+                  interfícies d&apos;usuari, adaptació musical), la
+                  transcreació i l&apos;avaluació d&apos;IA (LQA, auditoria,{" "}
+                  <em>red-teaming</em>, multimodal).
                 </p>
               )}
             </div>
@@ -1136,6 +1174,7 @@ export function ProjectStoryTab({
           </p>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => {
                 onNavigateTab("sandbox");
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1150,6 +1189,7 @@ export function ProjectStoryTab({
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => {
                 onNavigateTab("overview");
                 window.scrollTo({ top: 0, behavior: "smooth" });
