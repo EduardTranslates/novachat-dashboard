@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  if (source.length > 1000 || target.length > 1000) {
+  if (Array.from(source).length > 1000 || Array.from(target).length > 1000) {
     return NextResponse.json(
       { ok: false, error: "Input strings must be 1,000 characters or fewer." },
       { status: 400 }

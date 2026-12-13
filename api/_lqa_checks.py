@@ -1,8 +1,18 @@
 """
 _lqa_checks.py - Automated LQA regression checks for ES/CA UI strings.
 
-Direct serverless module mirror of novachat-es-ca-lqa/lqa-checker/lqa_checks.py
-with optional extended SaaS/Support glossary profile support.
+Serverless Python engine harmonized 1:1 with CIARA v1.1.1 (ciara-es-ca-lqa)
+and novachat-es-ca-lqa/lqa-checker/lqa_checks.py:
+  - Empty / whitespace-only targets (missing_translation)
+  - Positional printf (%s/%d) and named ICU ({name}) placeholder parity
+  - Contextual inclusive greetings (suscriptor/suscriptores, lector/lectores)
+  - Case-insensitive approved-identical glossary allowance
+  - Longest-match-first non-overlapping glossary matching
+  - Case-insensitive URL handling preserving trailing prose punctuation (?/!)
+  - Bidirectional ES/CA UI leakage (castilianism + catalan_in_es)
+  - Option B homograph-safe Catalan contextual rules (pago/fallo + C12 handoff)
+  - Whole-string defect consolidation (raw signals -> consolidated defects)
+
 Standard library only, zero external dependencies.
 """
 
@@ -11,9 +21,24 @@ import re
 # Placeholders: ICU-style {name} and printf-style %s / %d / %1$s
 PLACEHOLDER_RE = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}|%(?:\d+\$)?[sd]")
 
+ESTIMADO_ADDRESSEE_RE = (
+    r"(?:clientes?|clients?|usuari(?:o|os|s)?|suscriptor(?:es)?|subscriptors?|"
+    r"lector(?:es)?|lectors?|miembros?|membres?|\{name\})(?!\w)"
+)
+
+_URL = re.compile(r"""\b(?:https?://|www\.)[^\s<>"«»“”¿¡]+""", re.I)
+
+
+def _url_boundary(match: re.Match) -> str:
+    url = match.group()
+    tail = url[len(url.rstrip("?!.,:;…)]}'’")):]
+    return " " + tail
+
 
 def find_placeholders(text: str) -> list[str]:
-    return sorted(PLACEHOLDER_RE.findall(text))
+    tokens = PLACEHOLDER_RE.findall(text)
+    positional = [t for t in tokens if t in ("%s", "%d")]
+    return positional + sorted(t for t in tokens if t not in ("%s", "%d"))
 
 
 def issue(row: dict, check: str, category: str, severity: str, message: str) -> dict:
@@ -28,8 +53,14 @@ def issue(row: dict, check: str, category: str, severity: str, message: str) -> 
     }
 
 
+def _has_source(row: dict) -> bool:
+    return bool(str(row.get("source") or "").strip())
+
+
 def check_placeholders(row: dict, cfg: dict) -> list[dict]:
     """Regression test 1: ICU/printf variables must match source exactly."""
+    if not _has_source(row):
+        return []
     src, tgt = find_placeholders(row["source"]), find_placeholders(row["target"])
     if src != tgt:
         return [
@@ -67,11 +98,18 @@ def check_length(row: dict, cfg: dict) -> list[dict]:
 
 
 def check_gendered(row: dict, cfg: dict) -> list[dict]:
-    """Regression test 5: no masculine generics (inclusive language policy)."""
-    terms = cfg["rules"]["gendered_terms"].get(row["locale"], [])
-    found = [
-        t for t in terms if re.search(rf"\b{t}\b", row["target"], re.IGNORECASE)
-    ]
+    """Regression test 5: no masculine-generic greetings (inclusive language policy)."""
+    terms = cfg["rules"].get("gendered_terms", {}).get(row["locale"], [])
+    tgt = str(row["target"])
+    found = []
+    for t in terms:
+        word = re.escape(t)
+        if t.lower().startswith("estim"):
+            pattern = rf"(?:^|[\s¡¿,;:\(\[\"'«]){word}\s+{ESTIMADO_ADDRESSEE_RE}"
+        else:
+            pattern = rf"\b{word}\b"
+        if re.search(pattern, tgt, re.IGNORECASE):
+            found.append(t)
     if found:
         return [
             issue(
@@ -86,13 +124,20 @@ def check_gendered(row: dict, cfg: dict) -> list[dict]:
 
 
 def check_untranslated(row: dict, cfg: dict) -> list[dict]:
-    """Target identical to source (unless the term is on the allow list)."""
+    """Target identical to source (unless on allow list or approved in glossary)."""
+    if not _has_source(row):
+        return []
     src_clean = row["source"].strip()
     tgt_clean = row["target"].strip()
+    src_cf = src_clean.casefold()
+    approved_identical = any(
+        str(e.get("en", "")).casefold() == src_cf == str(e.get(row["locale"], "")).casefold()
+        for e in cfg.get("glossary", [])
+    )
     if (
-        src_clean
-        and src_clean == tgt_clean
-        and src_clean not in cfg["rules"]["allow_identical"]
+        src_clean == tgt_clean
+        and src_clean not in cfg["rules"].get("allow_identical", [])
+        and not approved_identical
     ):
         return [
             issue(
@@ -108,20 +153,29 @@ def check_untranslated(row: dict, cfg: dict) -> list[dict]:
 
 def check_glossary(row: dict, cfg: dict) -> list[dict]:
     """If the source contains a glossary term, the approved target must appear."""
+    if not _has_source(row):
+        return []
     issues = []
+    occupied = []
     locale = row["locale"]
     match_key = "es_match" if locale == "es-ES" else "ca_match"
-    for entry in cfg["glossary"]:
+    for entry in sorted(cfg.get("glossary", []), key=lambda e: -len(e["en"])):
         approved = entry.get(locale, "")
-        if not approved:
+        en_term = entry.get("en", "")
+        if not approved or not en_term:
             continue
-        if not re.search(rf"\b{re.escape(entry['en'])}\b", row["source"], re.IGNORECASE):
+        spans = [
+            m.span()
+            for m in re.finditer(rf"\b{re.escape(en_term)}\b", row["source"], re.IGNORECASE)
+            if not any(a < m.end() and m.start() < b for a, b in occupied)
+        ]
+        occupied.extend(spans)
+        if not spans:
             continue
         pattern = entry.get(match_key)
         if pattern:
             matched = bool(re.search(rf"\b(?:{pattern})\b", row["target"], re.IGNORECASE))
         else:
-            # Word boundary: "Configuració" must not match inside "Configuración"
             matched = bool(re.search(rf"\b{re.escape(approved)}\b", row["target"], re.IGNORECASE))
         if not matched:
             issues.append(
@@ -130,19 +184,19 @@ def check_glossary(row: dict, cfg: dict) -> list[dict]:
                     "glossary",
                     "Terminology",
                     "Minor",
-                    f"'{entry['en']}' should be '{approved}'",
+                    f"'{en_term}' should be '{approved}'",
                 )
             )
     return issues
 
 
 def check_inverted_punctuation(row: dict, cfg: dict) -> list[dict]:
-    """ES only: questions and exclamations need opening ¿ / ¡."""
+    """ES only: questions and exclamations need opening ¿ / ¡ (ignoring internal URL marks)."""
     if row["locale"] != "es-ES":
         return []
-    tgt = row["target"]
+    clean = _URL.sub(_url_boundary, str(row["target"]))
     issues = []
-    if "?" in tgt and "¿" not in tgt:
+    if len(re.findall(r"[?]+", clean)) > clean.count("¿"):
         issues.append(
             issue(
                 row,
@@ -152,7 +206,7 @@ def check_inverted_punctuation(row: dict, cfg: dict) -> list[dict]:
                 "Question without opening '¿'",
             )
         )
-    if "!" in tgt and "¡" not in tgt:
+    if len(re.findall(r"!+", clean)) > clean.count("¡"):
         issues.append(
             issue(
                 row,
@@ -166,7 +220,7 @@ def check_inverted_punctuation(row: dict, cfg: dict) -> list[dict]:
 
 
 def check_catalan(row: dict, cfg: dict) -> list[dict]:
-    """CA only: punt volat (l·l), obsolete diacritics and Castilianisms."""
+    """CA only: punt volat (l·l), obsolete diacritics, Castilianisms, and contextual homographs."""
     if row["locale"] != "ca-ES":
         return []
     tgt = row["target"]
@@ -184,7 +238,7 @@ def check_catalan(row: dict, cfg: dict) -> list[dict]:
     obsolete = [
         w
         for w in cfg["rules"].get("obsolete_diacritics_ca", [])
-        if re.search(rf"\b{w}\b", tgt, re.IGNORECASE)
+        if re.search(rf"\b{re.escape(w)}\b", tgt, re.IGNORECASE)
     ]
     if obsolete:
         issues.append(
@@ -198,8 +252,8 @@ def check_catalan(row: dict, cfg: dict) -> list[dict]:
         )
     found = [
         w
-        for w in cfg["rules"]["castilianisms_ca"]
-        if re.search(rf"\b{w}\b", tgt, re.IGNORECASE)
+        for w in cfg["rules"].get("castilianisms_ca", [])
+        if re.search(rf"\b{re.escape(w)}\b", tgt, re.IGNORECASE)
     ]
     if found:
         issues.append(
@@ -211,7 +265,53 @@ def check_catalan(row: dict, cfg: dict) -> list[dict]:
                 f"Castilianized form: {', '.join(found)}",
             )
         )
+    for ctx_rule in cfg["rules"].get("contextual_castilianisms_ca", []):
+        m = next(
+            (
+                hit
+                for hit in re.finditer(ctx_rule["pattern"], tgt, re.IGNORECASE)
+                if not re.search(
+                    r"\b(?:si|jo|quan|ho|no|com|el|ja|també)\s+$",
+                    tgt[: hit.start()],
+                    re.IGNORECASE,
+                )
+                or not re.match(r"(?:pago|fallo)\b", hit.group(), re.IGNORECASE)
+            ),
+            None,
+        )
+        if m:
+            suggestion = ctx_rule.get("suggestion", "")
+            hint = f" (use '{suggestion}')" if suggestion else ""
+            issues.append(
+                issue(
+                    row,
+                    "castilianism",
+                    "Cultural / dialectal appropriateness",
+                    "Major",
+                    f"Contextual Castilianism: '{m.group(0)}'{hint}",
+                )
+            )
     return issues
+
+
+def check_catalan_in_es(row: dict, cfg: dict) -> list[dict]:
+    """ES only: detect Catalan UI terms leaking into Peninsular Spanish."""
+    if row["locale"] != "es-ES":
+        return []
+    tgt = str(row["target"])
+    terms = cfg["rules"].get("catalan_ui_terms_in_es", [])
+    found = [w for w in terms if re.search(rf"\b{re.escape(w)}\b", tgt, re.IGNORECASE)]
+    if found:
+        return [
+            issue(
+                row,
+                "catalan_in_es",
+                "Cultural / dialectal appropriateness",
+                "Major",
+                f"Catalan term in es-ES text: {', '.join(found)}",
+            )
+        ]
+    return []
 
 
 def check_whitespace(row: dict, cfg: dict) -> list[dict]:
@@ -243,6 +343,7 @@ CHECKS = [
     check_glossary,
     check_inverted_punctuation,
     check_catalan,
+    check_catalan_in_es,
     check_whitespace,
 ]
 
@@ -250,6 +351,40 @@ CHECKS = [
 def run(rows: list[dict], cfg: dict) -> list[dict]:
     issues = []
     for row in rows:
+        if not str(row.get("target", "")).strip():
+            issues.append(
+                issue(row, "missing_translation", "Accuracy", "Major", "Empty target")
+            )
+            continue
         for check in CHECKS:
             issues.extend(check(row, cfg))
     return issues
+
+
+def consolidate(issues: list[dict]) -> list[dict]:
+    """Combine corroborating glossary signals for the same whole-string error."""
+    groups = []
+    priority = {"Minor": 1, "Major": 2, "Critical": 3}
+    for item in sorted(issues, key=lambda x: -priority[x["severity"]]):
+        if item["check"] == "glossary":
+            match = next(
+                (
+                    g
+                    for g in groups
+                    if g["id"] == item["id"]
+                    and (
+                        g["check"] == "untranslated"
+                        or (
+                            g["check"] in {"castilianism", "catalan_in_es"}
+                            and g["target"].strip().casefold()
+                            == g["message"].split(": ")[-1].casefold()
+                        )
+                    )
+                ),
+                None,
+            )
+            if match:
+                match["signals"].append(item["check"])
+                continue
+        groups.append(dict(item, signals=[item["check"]]))
+    return groups

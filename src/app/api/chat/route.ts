@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  if (question.length > 400) {
+  if (Array.from(question).length > 400) {
     return NextResponse.json(
       { ok: false, error: "Question must be 400 characters or fewer." },
       { status: 400 }

@@ -19,7 +19,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { LocaleBadge, SeverityBadge } from "./Badges";
-import { runLocalLqaFallback } from "@/lib/lqaFallback";
+import { auditWithFallback, codePointLength } from "@/lib/lqaFallback";
 import type {
   GlossaryEntry,
   LqaIssue,
@@ -47,6 +47,7 @@ interface SingleReply {
   replay_notice?: string;
   lqaIssues: LqaIssue[];
   lqaEngine?: string;
+  lqaError?: string;
 }
 
 interface ChatTurn {
@@ -219,7 +220,7 @@ export function ChatbotTab({
     async (
       answerText: string,
       locale: "es-ES" | "ca-ES"
-    ): Promise<{ issues: LqaIssue[]; engine: string }> => {
+    ): Promise<{ issues: LqaIssue[]; engine: string; error?: string }> => {
       const row = {
         id: "CHAT-REPLY",
         locale,
@@ -228,32 +229,13 @@ export function ChatbotTab({
         max_chars: "",
       };
       try {
-        const res = await fetch("/api/lqa_check", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: "single",
-            profile: "extended",
-            row,
-          }),
-        });
-        if (!res.ok) throw new Error("HTTP error");
-        const data = (await res.json()) as {
-          issues?: LqaIssue[];
-          engine?: string;
-        };
-        return {
-          issues: data.issues ?? [],
-          engine: data.engine ?? "python-serverless",
-        };
-      } catch {
-        const fb = runLocalLqaFallback(
-          [row],
-          extendedGlossary,
-          extendedRules,
-          "extended"
+        const data = await auditWithFallback(
+          [row], extendedGlossary, extendedRules, "extended", "single"
         );
-        return { issues: fb.issues, engine: fb.engine };
+        return { issues: data.defects ?? data.issues, engine: data.engine };
+      } catch (error) {
+        return { issues: [], engine: "unavailable",
+          error: error instanceof Error ? error.message : "Audit unavailable." };
       }
     },
     [extendedGlossary, extendedRules]
@@ -314,6 +296,7 @@ const requestSingleMode = useCallback(
           replay_notice: json.replay_notice,
           lqaIssues: issues,
           lqaEngine: lqa.engine,
+          lqaError: lqa.error,
         },
       };
     },
@@ -448,7 +431,9 @@ const requestSingleMode = useCallback(
 
         {/* Live LQA Auto-Scan Strip */}
         <div className="pt-1">
-          {reply.lqaIssues.length === 0 ? (
+          {reply.lqaError ? (
+            <p role="alert" className="text-xs text-amber-200">LQA not completed · {reply.lqaError}</p>
+          ) : reply.lqaIssues.length === 0 ? (
             <div className="rounded-xl border border-emerald-500/25 bg-navy-950/60 px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
               <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -648,11 +633,14 @@ const requestSingleMode = useCallback(
         </div>
       </section>
 
+      {codePointLength(input.trim()) > 400 && (
+        <p role="alert" className="text-sm text-amber-200">Question exceeds 400 characters.</p>
+      )}
       {/* Composer Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void sendQuestion(input);
+          if (codePointLength(input.trim()) <= 400) void sendQuestion(input);
         }}
         className="rounded-2xl border border-navy-700 bg-navy-800/90 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
       >
@@ -660,7 +648,7 @@ const requestSingleMode = useCallback(
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          maxLength={400}
+          aria-invalid={codePointLength(input.trim()) > 400}
           placeholder="Ask NovaChat in Spanish or Catalan (e.g. '¿Cómo cancelo mi plan?' or 'Com puc canviar l'idioma?')..."
           className="flex-1 rounded-xl border border-navy-700 bg-navy-900 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
         />
@@ -678,7 +666,7 @@ const requestSingleMode = useCallback(
           )}
           <button
             type="submit"
-            disabled={loading || !input.trim()}
+            disabled={loading || !input.trim() || codePointLength(input.trim()) > 400}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-navy-950 font-semibold px-4 py-2.5 text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition-all"
           >
             {loading ? (

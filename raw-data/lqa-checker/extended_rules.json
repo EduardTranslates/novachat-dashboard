@@ -26,7 +26,6 @@
     "pestaña",
     "botón",
     "botones",
-    "fallo",
     "fallos",
     "inválido",
     "inválida",
@@ -35,7 +34,6 @@
     "descuento",
     "descuentos",
     "prueba",
-    "pago",
     "pagos",
     "tarjeta",
     "añadir",
@@ -51,6 +49,20 @@
     "tamaño",
     "subir",
     "bajar"
+  ],
+  "contextual_castilianisms_ca_extra": [
+    {
+      "id": "pago_nominal_ca",
+      "pattern": "\\b(?:un|aquest|aquell|cap|del|al|pel|sense|m[eè]tode\\s+de|error\\s+de|confirmaci[oó]\\s+de|comprovant\\s+de|rebut\\s+de|data\\s+de|mitj[aà]\\s+de|forma\\s+de|targeta\\s+de|passarel·la\\s+de)\\s+pago\\b|\\bpago\\s+(?:rebutjat|fallit|pendent|automatitzat|mensual|anual|duplicat|realitzat|completat|processat|inv[aà]lid|denegat)\\b",
+      "suggestion": "pagament",
+      "note": "Nominal frames only; avoids Catalan 1sg verb 'pago' (e.g., 'si pago', 'el pago demà')."
+    },
+    {
+      "id": "fallo_nominal_ca",
+      "pattern": "\\b(?:un|aquest|aquell|cap|del|al|pel|sense|tipus\\s+de|codi\\s+de|missatge\\s+de)\\s+fallo\\b|\\bfallo\\s+(?:t[eè]cnic|del\\s+sistema|de\\s+connexi[oó]|de\\s+xarxa|de\\s+servidor|d['’]autenticaci[oó]|inesperat|cr[ií]tic|intern|desconegut)\\b",
+      "suggestion": "error / fallada",
+      "note": "Nominal frames only; avoids Catalan 1sg verb 'fallo' (e.g., 'si fallo la contrasenya')."
+    }
   ],
   "obsolete_diacritics_ca_extra": [
     "fóra",
@@ -68,5 +80,32 @@
     "rés",
     "cós",
     "féu"
+  ],
+  "catalan_ui_terms_in_es_extra": [
+    "fitxer",
+    "fitxers",
+    "desar",
+    "penjar",
+    "reemborsament",
+    "reemborsar",
+    "dies feiners",
+    "contrasenya",
+    "safata",
+    "pestanya",
+    "finestra",
+    "enllaç"
+  ],
+  "allow_identical_extra": [
+    "URL",
+    "API",
+    "CSV",
+    "JSON",
+    "SaaS",
+    "FAQ",
+    "ID",
+    "IP",
+    "PIN",
+    "SMS",
+    "SSO"
   ]
 }

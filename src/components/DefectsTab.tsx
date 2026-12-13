@@ -12,6 +12,53 @@ interface DefectsTabProps {
   onJumpToCase: (caseId: string) => void;
 }
 
+function renderWithInvisibles(text: string, autoCheck: string) {
+  const showSpaces =
+    autoCheck.includes("whitespace") ||
+    autoCheck.includes("double_space") ||
+    text !== text.trim() ||
+    text.includes("  ") ||
+    text.includes("\t") ||
+    text.includes("\n");
+  if (!showSpaces) return text;
+  return text.split(/([ \t\n])/).map((part, idx) => {
+    if (part === " ") {
+      return (
+        <span
+          key={idx}
+          title="Space character"
+          className="inline-block px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ␠
+        </span>
+      );
+    }
+    if (part === "\t") {
+      return (
+        <span
+          key={idx}
+          title="Tab character"
+          className="inline-block px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ⇥
+        </span>
+      );
+    }
+    if (part === "\n") {
+      return (
+        <span
+          key={idx}
+          title="Line break"
+          className="inline-block px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ↵
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export function DefectsTab({
   defects,
   highlightedDefectId,
@@ -255,8 +302,8 @@ export function DefectsTab({
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-rose-300/90 mb-1">
                     Current Defective Target ({d.locale})
                   </div>
-                  <p className="text-sm text-rose-100 leading-relaxed">
-                    {d.target_current}
+                  <p className="text-sm text-rose-100 leading-relaxed whitespace-pre-wrap">
+                    {renderWithInvisibles(d.target_current, d.auto_check)}
                   </p>
                 </div>
 

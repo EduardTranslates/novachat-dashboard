@@ -6,15 +6,13 @@ RULES = {
       "bienvenido",
       "bienvenidos",
       "estimado",
-      "registrado",
-      "conectado"
+      "estimados"
     ],
     "ca-ES": [
       "benvingut",
       "benvinguts",
       "estimat",
-      "registrat",
-      "connectat"
+      "estimats"
     ]
   },
   "castilianisms_ca": [
@@ -60,21 +58,7 @@ RULES = {
     "Wi-Fi",
     "PDF",
     "NovaChat"
-  ],
-  "gendered_address_terms": {
-    "es-ES": [
-      "bienvenido",
-      "bienvenidos",
-      "estimado",
-      "estimados"
-    ],
-    "ca-ES": [
-      "benvingut",
-      "benvinguts",
-      "estimat",
-      "estimats"
-    ]
-  }
+  ]
 }
 
 GLOSSARY = [
@@ -122,15 +106,13 @@ EXTENDED_RULES = {
       "bienvenido",
       "bienvenidos",
       "estimado",
-      "registrado",
-      "conectado"
+      "estimados"
     ],
     "ca-ES": [
       "benvingut",
       "benvinguts",
       "estimat",
-      "registrat",
-      "connectat"
+      "estimats"
     ]
   },
   "castilianisms_ca": [
@@ -181,7 +163,6 @@ EXTENDED_RULES = {
     "pestaña",
     "botón",
     "botones",
-    "fallo",
     "fallos",
     "inválido",
     "inválida",
@@ -190,7 +171,6 @@ EXTENDED_RULES = {
     "descuento",
     "descuentos",
     "prueba",
-    "pago",
     "pagos",
     "tarjeta",
     "añadir",
@@ -235,28 +215,51 @@ EXTENDED_RULES = {
     "configuració",
     "subscripció",
     "ajuda",
-    "facturació"
+    "facturació",
+    "fitxer",
+    "fitxers",
+    "desar",
+    "penjar",
+    "reemborsament",
+    "reemborsar",
+    "dies feiners",
+    "contrasenya",
+    "safata",
+    "pestanya",
+    "finestra",
+    "enllaç"
   ],
   "allow_identical": [
     "OK",
     "Wi-Fi",
     "PDF",
-    "NovaChat"
+    "NovaChat",
+    "URL",
+    "API",
+    "CSV",
+    "JSON",
+    "SaaS",
+    "FAQ",
+    "ID",
+    "IP",
+    "PIN",
+    "SMS",
+    "SSO"
   ],
-  "gendered_address_terms": {
-    "es-ES": [
-      "bienvenido",
-      "bienvenidos",
-      "estimado",
-      "estimados"
-    ],
-    "ca-ES": [
-      "benvingut",
-      "benvinguts",
-      "estimat",
-      "estimats"
-    ]
-  }
+  "contextual_castilianisms_ca": [
+    {
+      "id": "pago_nominal_ca",
+      "pattern": "\\b(?:un|aquest|aquell|cap|del|al|pel|sense|m[eè]tode\\s+de|error\\s+de|confirmaci[oó]\\s+de|comprovant\\s+de|rebut\\s+de|data\\s+de|mitj[aà]\\s+de|forma\\s+de|targeta\\s+de|passarel·la\\s+de)\\s+pago\\b|\\bpago\\s+(?:rebutjat|fallit|pendent|automatitzat|mensual|anual|duplicat|realitzat|completat|processat|inv[aà]lid|denegat)\\b",
+      "suggestion": "pagament",
+      "note": "Nominal frames only; avoids Catalan 1sg verb 'pago' (e.g., 'si pago', 'el pago demà')."
+    },
+    {
+      "id": "fallo_nominal_ca",
+      "pattern": "\\b(?:un|aquest|aquell|cap|del|al|pel|sense|tipus\\s+de|codi\\s+de|missatge\\s+de)\\s+fallo\\b|\\bfallo\\s+(?:t[eè]cnic|del\\s+sistema|de\\s+connexi[oó]|de\\s+xarxa|de\\s+servidor|d['’]autenticaci[oó]|inesperat|cr[ií]tic|intern|desconegut)\\b",
+      "suggestion": "error / fallada",
+      "note": "Nominal frames only; avoids Catalan 1sg verb 'fallo' (e.g., 'si fallo la contrasenya')."
+    }
+  ]
 }
 
 EXTENDED_GLOSSARY = [
@@ -265,7 +268,7 @@ EXTENDED_GLOSSARY = [
     "es-ES": "Ajustes",
     "ca-ES": "Configuració",
     "es_match": "ajustes",
-    "ca_match": "configuraci[oó]",
+    "ca_match": "configuració",
     "domain": "Core UI",
     "note": "Approved menu name; never 'Configuración' in ES or CA"
   },
@@ -273,8 +276,8 @@ EXTENDED_GLOSSARY = [
     "en": "Subscription",
     "es-ES": "Suscripción",
     "ca-ES": "Subscripció",
-    "es_match": "suscripci[oó]n(?:es)?",
-    "ca_match": "subscripci[oó](?:ns)?",
+    "es_match": "suscripci(?:ón|ones)",
+    "ca_match": "subscripci(?:ó|ons)",
     "domain": "Core UI",
     "note": "Billing & plan management"
   },
@@ -319,7 +322,7 @@ EXTENDED_GLOSSARY = [
     "es-ES": "Equipo de soporte",
     "ca-ES": "Servei d'assistència",
     "es_match": "equipo\\s+de\\s+soporte|soporte",
-    "ca_match": "servei\\s+d['’]assist[eè]ncia",
+    "ca_match": "servei\\s+d['’]assistència",
     "domain": "Support",
     "note": "NovaChat support escalation term"
   },
@@ -327,7 +330,7 @@ EXTENDED_GLOSSARY = [
     "en": "Business days",
     "es-ES": "Días hábiles",
     "ca-ES": "Dies feiners",
-    "es_match": "d[ií]as?\\s+h[aá]biles?",
+    "es_match": "días\\s+hábiles|día\\s+hábil",
     "ca_match": "dies\\s+feiners|dia\\s+feiner",
     "domain": "Billing",
     "note": "Refund SLA phrasing"
@@ -345,8 +348,8 @@ EXTENDED_GLOSSARY = [
     "en": "Sign in",
     "es-ES": "Iniciar sesión",
     "ca-ES": "Inicia la sessió",
-    "es_match": "inicia(?:r)?\\s+sesi[oó]n",
-    "ca_match": "inicia(?:r)?\\s+(?:la\\s+)?sessi[oó]",
+    "es_match": "inicia(?:r)?\\s+sesión",
+    "ca_match": "inicia(?:r)?\\s+(?:la\\s+)?sessió",
     "domain": "Auth",
     "note": "Standard authentication CTA"
   },
@@ -354,8 +357,8 @@ EXTENDED_GLOSSARY = [
     "en": "Log in",
     "es-ES": "Iniciar sesión",
     "ca-ES": "Inicia la sessió",
-    "es_match": "inicia(?:r)?\\s+sesi[oó]n",
-    "ca_match": "inicia(?:r)?\\s+(?:la\\s+)?sessi[oó]",
+    "es_match": "inicia(?:r)?\\s+sesión",
+    "ca_match": "inicia(?:r)?\\s+(?:la\\s+)?sessió",
     "domain": "Auth",
     "note": "Standard authentication CTA"
   },
@@ -363,8 +366,8 @@ EXTENDED_GLOSSARY = [
     "en": "Log out",
     "es-ES": "Cerrar sesión",
     "ca-ES": "Tanca la sessió",
-    "es_match": "c(?:errar|ierra)\\s+sesi[oó]n",
-    "ca_match": "tanc(?:a|ar)\\s+(?:la\\s+)?sessi[oó]",
+    "es_match": "c(?:errar|ierra)\\s+sesión",
+    "ca_match": "tanc(?:a|ar)\\s+(?:la\\s+)?sessió",
     "domain": "Auth",
     "note": "Standard session exit CTA"
   },
@@ -372,8 +375,8 @@ EXTENDED_GLOSSARY = [
     "en": "Sign out",
     "es-ES": "Cerrar sesión",
     "ca-ES": "Tanca la sessió",
-    "es_match": "c(?:errar|ierra)\\s+sesi[oó]n",
-    "ca_match": "tanc(?:a|ar)\\s+(?:la\\s+)?sessi[oó]",
+    "es_match": "c(?:errar|ierra)\\s+sesión",
+    "ca_match": "tanc(?:a|ar)\\s+(?:la\\s+)?sessió",
     "domain": "Auth",
     "note": "Standard session exit CTA"
   },
@@ -381,7 +384,7 @@ EXTENDED_GLOSSARY = [
     "en": "Sign up",
     "es-ES": "Registrarse",
     "ca-ES": "Registra't",
-    "es_match": "registr(?:arse|ate|arte|a)",
+    "es_match": "registr(?:arse|arte|a)|regístrate",
     "ca_match": "registr(?:a['’]t|ar-te|ar-se)",
     "domain": "Auth",
     "note": "Account creation CTA"
@@ -390,7 +393,7 @@ EXTENDED_GLOSSARY = [
     "en": "Password",
     "es-ES": "Contraseña",
     "ca-ES": "Contrasenya",
-    "es_match": "contrase[ñn]as?",
+    "es_match": "contraseñas?",
     "ca_match": "contraseny(?:a|es)",
     "domain": "Auth",
     "note": "Avoid 'clave' / Spanish 'contraseña' in CA"
@@ -408,7 +411,7 @@ EXTENDED_GLOSSARY = [
     "en": "Profile",
     "es-ES": "Perfil",
     "ca-ES": "Perfil",
-    "es_match": "perfiles?",
+    "es_match": "perfil(?:es)?",
     "ca_match": "perfils?",
     "domain": "Navigation",
     "note": "Matches UI map"
@@ -435,7 +438,7 @@ EXTENDED_GLOSSARY = [
     "en": "Dashboard",
     "es-ES": "Panel",
     "ca-ES": "Tauler",
-    "es_match": "paneles?",
+    "es_match": "panel(?:es)?",
     "ca_match": "taulers?",
     "domain": "Navigation",
     "note": "Avoid leaving 'Dashboard' untranslated"
@@ -444,7 +447,7 @@ EXTENDED_GLOSSARY = [
     "en": "Tab",
     "es-ES": "Pestaña",
     "ca-ES": "Pestanya",
-    "es_match": "pesta[ñn]as?",
+    "es_match": "pestañas?",
     "ca_match": "pestany(?:a|es)",
     "domain": "Navigation",
     "note": "UI navigation"
@@ -462,7 +465,7 @@ EXTENDED_GLOSSARY = [
     "en": "Search",
     "es-ES": "Buscar",
     "ca-ES": "Cerca",
-    "es_match": "busc(?:ar|a)|b[uú]squeda",
+    "es_match": "busc(?:ar|a)|búsqueda",
     "ca_match": "cerc(?:a|ar|s|ues)",
     "domain": "UI Action",
     "note": "CA software convention favors 'cerca/cercar'"
@@ -472,7 +475,7 @@ EXTENDED_GLOSSARY = [
     "es-ES": "Descargar",
     "ca-ES": "Descarrega",
     "es_match": "descarg(?:ar|a|ado|ada)",
-    "ca_match": "descarreg(?:a|ar|at|ada)|desc[aà]rreg(?:a|ues)",
+    "ca_match": "descarreg(?:a|ar|at|ada)|descàrreg(?:a|ues)",
     "domain": "UI Action",
     "note": "Never 'descargar' in CA"
   },
@@ -516,8 +519,8 @@ EXTENDED_GLOSSARY = [
     "en": "Update",
     "es-ES": "Actualizar",
     "ca-ES": "Actualitza",
-    "es_match": "actualiz(?:ar|a|ado|ada|aci[oó]n)",
-    "ca_match": "actualitz(?:a|ar|at|ada|aci[oó])",
+    "es_match": "actualiz(?:ar|a|ado|ada|ación)",
+    "ca_match": "actualitz(?:a|ar|at|ada|ació)",
     "domain": "UI Action",
     "note": "CA uses -tz-"
   },
@@ -534,8 +537,8 @@ EXTENDED_GLOSSARY = [
     "en": "Billing",
     "es-ES": "Facturación",
     "ca-ES": "Facturació",
-    "es_match": "facturaci[oó]n",
-    "ca_match": "facturaci[oó]",
+    "es_match": "facturación",
+    "ca_match": "facturació",
     "domain": "Billing",
     "note": "Billing terminology"
   },
@@ -543,8 +546,8 @@ EXTENDED_GLOSSARY = [
     "en": "Refund",
     "es-ES": "Reembolso",
     "ca-ES": "Reemborsament",
-    "es_match": "reembols(?:o|os|ar|a|an|amos)|devoluci[oó]n(?:es)?",
-    "ca_match": "reembors(?:ament|aments|ar|a|en|em)|devoluci[oó](?:ns)?",
+    "es_match": "reembols(?:o|os|ar|a|an|amos)|devoluci(?:ón|ones)",
+    "ca_match": "reembors(?:ament|aments|ar|a|en|em)|devoluci(?:ó|ons)",
     "domain": "Billing",
     "note": "CA root is reembors-, never reembols-"
   },
@@ -589,7 +592,7 @@ EXTENDED_GLOSSARY = [
     "es-ES": "Plan",
     "ca-ES": "Pla",
     "es_match": "plan(?:es)?",
-    "ca_match": "plans?",
+    "ca_match": "pla(?:ns)?",
     "domain": "Billing",
     "note": "Subscription tier"
   },
@@ -616,7 +619,7 @@ EXTENDED_GLOSSARY = [
     "es-ES": "Enlace",
     "ca-ES": "Enllaç",
     "es_match": "enlaces?",
-    "ca_match": "enlla[çc](?:os)?",
+    "ca_match": "enllaç(?:os)?",
     "domain": "Content",
     "note": "Never 'enlace' in CA"
   },
@@ -651,8 +654,8 @@ EXTENDED_GLOSSARY = [
     "en": "Notification",
     "es-ES": "Notificación",
     "ca-ES": "Notificació",
-    "es_match": "notificaci[oó]n(?:es)?",
-    "ca_match": "notificaci[oó](?:ns)?",
+    "es_match": "notificaci(?:ón|ones)",
+    "ca_match": "notificaci(?:ó|ons)",
     "domain": "Messaging",
     "note": "Alert system"
   },
@@ -669,8 +672,8 @@ EXTENDED_GLOSSARY = [
     "en": "Email",
     "es-ES": "Correo electrónico",
     "ca-ES": "Correu electrònic",
-    "es_match": "correo(?:\\s+electr[oó]nico)?",
-    "ca_match": "correu(?:\\s+electr[oò]nic)?",
+    "es_match": "correo(?:\\s+electrónico)?",
+    "ca_match": "correu(?:\\s+electrònic)?",
     "domain": "Messaging",
     "note": "Avoid raw 'email' in formal UI"
   },
@@ -687,8 +690,8 @@ EXTENDED_GLOSSARY = [
     "en": "Feedback",
     "es-ES": "Comentarios",
     "ca-ES": "Comentaris",
-    "es_match": "comentarios?|opini[oó]n",
-    "ca_match": "comentaris?|opini[oó]",
+    "es_match": "comentarios?|opinión",
+    "ca_match": "comentaris?|opinió",
     "domain": "Support",
     "note": "Avoid untranslated anglicism"
   },
@@ -759,10 +762,442 @@ EXTENDED_GLOSSARY = [
     "en": "Confirmation",
     "es-ES": "Confirmación",
     "ca-ES": "Confirmació",
-    "es_match": "confirmaci[oó]n",
-    "ca_match": "confirmaci[oó]",
+    "es_match": "confirmación",
+    "ca_match": "confirmació",
     "domain": "Status",
     "note": "Action confirmation"
+  },
+  {
+    "en": "Home",
+    "es-ES": "Inicio",
+    "ca-ES": "Inici",
+    "es_match": "inicio",
+    "ca_match": "inici",
+    "domain": "Navigation",
+    "note": "Primary navigation anchor"
+  },
+  {
+    "en": "Sidebar",
+    "es-ES": "Barra lateral",
+    "ca-ES": "Barra lateral",
+    "es_match": "barra\\s+lateral",
+    "ca_match": "barra\\s+lateral",
+    "domain": "Navigation",
+    "note": "App layout panel"
+  },
+  {
+    "en": "Menu",
+    "es-ES": "Menú",
+    "ca-ES": "Menú",
+    "es_match": "menús?",
+    "ca_match": "menús?",
+    "domain": "Navigation",
+    "note": "Requires accent on ú"
+  },
+  {
+    "en": "Toolbar",
+    "es-ES": "Barra de herramientas",
+    "ca-ES": "Barra d'eines",
+    "es_match": "barra\\s+de\\s+herramientas",
+    "ca_match": "barra\\s+d['’]eines",
+    "domain": "Navigation",
+    "note": "Avoid Spanish 'herramientas' in CA"
+  },
+  {
+    "en": "Dropdown",
+    "es-ES": "Menú desplegable",
+    "ca-ES": "Menú desplegable",
+    "es_match": "(?:menú\\s+)?desplegable",
+    "ca_match": "(?:menú\\s+)?desplegable",
+    "domain": "Navigation",
+    "note": "Avoid untranslated 'dropdown'"
+  },
+  {
+    "en": "Preferences",
+    "es-ES": "Preferencias",
+    "ca-ES": "Preferències",
+    "es_match": "preferencias",
+    "ca_match": "preferències",
+    "domain": "Settings",
+    "note": "User settings panel"
+  },
+  {
+    "en": "Overview",
+    "es-ES": "Resumen",
+    "ca-ES": "Resum",
+    "es_match": "resumen|vista\\s+general",
+    "ca_match": "resum|visió\\s+general",
+    "domain": "Navigation",
+    "note": "Summary view"
+  },
+  {
+    "en": "Add",
+    "es-ES": "Añadir",
+    "ca-ES": "Afegeix",
+    "es_match": "añad(?:ir|e|ido|ida)",
+    "ca_match": "afeg(?:eix|ir|it|ida)",
+    "domain": "UI Action",
+    "note": "ES prefers 'añadir' over 'agregar'; CA 'afegir'"
+  },
+  {
+    "en": "Remove",
+    "es-ES": "Quitar",
+    "ca-ES": "Elimina",
+    "es_match": "quit(?:ar|a|ado|ada)|elimin(?:ar|a|ado|ada)",
+    "ca_match": "elimin(?:a|ar|at|ada)|suprim(?:eix|ir|it|ida)|treu(?:re)?",
+    "domain": "UI Action",
+    "note": "Distinguish removing from deleting permanently"
+  },
+  {
+    "en": "Submit",
+    "es-ES": "Enviar",
+    "ca-ES": "Envia",
+    "es_match": "envi(?:ar|ado|ada)|envía",
+    "ca_match": "envi(?:a|ar|at|ada)|tramet(?:re)?",
+    "domain": "UI Action",
+    "note": "Form submission CTA"
+  },
+  {
+    "en": "Continue",
+    "es-ES": "Continuar",
+    "ca-ES": "Continua",
+    "es_match": "continuar|continúa",
+    "ca_match": "continu(?:a|ar)",
+    "domain": "UI Action",
+    "note": "CA 'continua' takes no accent"
+  },
+  {
+    "en": "Go back",
+    "es-ES": "Volver",
+    "ca-ES": "Torna enrere",
+    "es_match": "volv(?:er|emos)|vuelve|atrás",
+    "ca_match": "torn(?:a|ar)(?:\\s+enrere)?|enrere",
+    "domain": "UI Action",
+    "note": "Avoid 'atrás' / 'volver' in CA"
+  },
+  {
+    "en": "Export",
+    "es-ES": "Exportar",
+    "ca-ES": "Exporta",
+    "es_match": "export(?:ar|a|ado|ada|ación)",
+    "ca_match": "export(?:a|ar|at|ada|ació)",
+    "domain": "UI Action",
+    "note": "Data export action"
+  },
+  {
+    "en": "Import",
+    "es-ES": "Importar",
+    "ca-ES": "Importa",
+    "es_match": "import(?:ar|a|ado|ada|ación)",
+    "ca_match": "import(?:a|ar|at|ada|ació)",
+    "domain": "UI Action",
+    "note": "Data import action"
+  },
+  {
+    "en": "Copy",
+    "es-ES": "Copiar",
+    "ca-ES": "Copia",
+    "es_match": "copi(?:ar|a|ado|ada)",
+    "ca_match": "copi(?:a|ar|at|ada)",
+    "domain": "UI Action",
+    "note": "Clipboard copy CTA"
+  },
+  {
+    "en": "Paste",
+    "es-ES": "Pegar",
+    "ca-ES": "Enganxa",
+    "es_match": "peg(?:ar|a|ado|ada)",
+    "ca_match": "enganx(?:a|ar|at|ada)",
+    "domain": "UI Action",
+    "note": "Never 'pegar' in CA"
+  },
+  {
+    "en": "Undo",
+    "es-ES": "Deshacer",
+    "ca-ES": "Desfés",
+    "es_match": "deshac(?:er|e)|deshaz",
+    "ca_match": "desf(?:és|er)",
+    "domain": "UI Action",
+    "note": "Standard edit reversal action"
+  },
+  {
+    "en": "Two-factor authentication",
+    "es-ES": "Autenticación en dos pasos",
+    "ca-ES": "Autenticació en dos passos",
+    "es_match": "autenticación\\s+(?:en\\s+dos\\s+pasos|de\\s+dos\\s+factores)",
+    "ca_match": "autenticació\\s+(?:en\\s+dos\\s+passos|de\\s+dos\\s+factors)",
+    "domain": "Trust",
+    "note": "Security / 2FA settings"
+  },
+  {
+    "en": "Verification code",
+    "es-ES": "Código de verificación",
+    "ca-ES": "Codi de verificació",
+    "es_match": "código\\s+de\\s+verificación",
+    "ca_match": "codi\\s+de\\s+verificació",
+    "domain": "Auth",
+    "note": "OTP / login verification"
+  },
+  {
+    "en": "Reset password",
+    "es-ES": "Restablecer contraseña",
+    "ca-ES": "Restableix la contrasenya",
+    "es_match": "restablec(?:er|e)\\s+(?:la\\s+|tu\\s+)?contraseña",
+    "ca_match": "restabl(?:eix|ir)\\s+(?:la\\s+)?contrasenya",
+    "domain": "Auth",
+    "note": "Password recovery flow"
+  },
+  {
+    "en": "Permissions",
+    "es-ES": "Permisos",
+    "ca-ES": "Permisos",
+    "es_match": "permisos?",
+    "ca_match": "permís|permisos",
+    "domain": "Trust",
+    "note": "Role & access controls"
+  },
+  {
+    "en": "Role",
+    "es-ES": "Rol",
+    "ca-ES": "Rol",
+    "es_match": "rol(?:es)?",
+    "ca_match": "rols?",
+    "domain": "Collaboration",
+    "note": "Workspace member role"
+  },
+  {
+    "en": "Access",
+    "es-ES": "Acceso",
+    "ca-ES": "Accés",
+    "es_match": "accesos?|acced(?:er|e|a)",
+    "ca_match": "accés|accessos|acced(?:ir|eix)",
+    "domain": "Auth",
+    "note": "CA requires acute accent on accés"
+  },
+  {
+    "en": "Session",
+    "es-ES": "Sesión",
+    "ca-ES": "Sessió",
+    "es_match": "sesi(?:ón|ones)",
+    "ca_match": "sessi(?:ó|ons)",
+    "domain": "Auth",
+    "note": "Double s in CA 'sessió'"
+  },
+  {
+    "en": "API key",
+    "es-ES": "Clave de API",
+    "ca-ES": "Clau d'API",
+    "es_match": "claves?\\s+(?:de\\s+)?API",
+    "ca_match": "claus?\\s+d['’]API",
+    "domain": "Trust",
+    "note": "Developer credentials"
+  },
+  {
+    "en": "Downgrade",
+    "es-ES": "Cambiar a un plan inferior",
+    "ca-ES": "Canvia a un pla inferior",
+    "es_match": "(?:cambi(?:ar|a)|baj(?:ar|a)|pas(?:ar|a))\\s+a\\s+un\\s+plan\\s+inferior|plan\\s+inferior",
+    "ca_match": "(?:canvi(?:a|ar)|pass(?:a|ar))\\s+a\\s+un\\s+pla\\s+inferior|pla\\s+inferior",
+    "domain": "Billing",
+    "note": "Never translate as 'descuento'/'descompte'"
+  },
+  {
+    "en": "Renewal",
+    "es-ES": "Renovación",
+    "ca-ES": "Renovació",
+    "es_match": "renovaci(?:ón|ones)",
+    "ca_match": "renovaci(?:ó|ons)",
+    "domain": "Billing",
+    "note": "Subscription renewal cycle"
+  },
+  {
+    "en": "Billing cycle",
+    "es-ES": "Ciclo de facturación",
+    "ca-ES": "Cicle de facturació",
+    "es_match": "ciclos?\\s+de\\s+facturación",
+    "ca_match": "cicles?\\s+de\\s+facturació",
+    "domain": "Billing",
+    "note": "Recurring billing term"
+  },
+  {
+    "en": "Billing period",
+    "es-ES": "Periodo de facturación",
+    "ca-ES": "Període de facturació",
+    "es_match": "per[ií]odos?\\s+de\\s+facturación",
+    "ca_match": "períodes?\\s+de\\s+facturació",
+    "domain": "Billing",
+    "note": "Matches NovaChat policy phrasing"
+  },
+  {
+    "en": "Payment method",
+    "es-ES": "Método de pago",
+    "ca-ES": "Mètode de pagament",
+    "es_match": "métodos?\\s+de\\s+pago",
+    "ca_match": "mètodes?\\s+de\\s+pagament",
+    "domain": "Billing",
+    "note": "CA uses grave accent 'mètode'"
+  },
+  {
+    "en": "Credit card",
+    "es-ES": "Tarjeta de crédito",
+    "ca-ES": "Targeta de crèdit",
+    "es_match": "tarjetas?\\s+de\\s+crédito",
+    "ca_match": "target(?:a|es)\\s+de\\s+crèdit",
+    "domain": "Billing",
+    "note": "CA 'targeta' (with g) and 'crèdit' (grave)"
+  },
+  {
+    "en": "Receipt",
+    "es-ES": "Recibo",
+    "ca-ES": "Rebut",
+    "es_match": "recibos?",
+    "ca_match": "rebuts?",
+    "domain": "Billing",
+    "note": "Payment confirmation document"
+  },
+  {
+    "en": "Pricing",
+    "es-ES": "Precios",
+    "ca-ES": "Preus",
+    "es_match": "precios?|tarifas?",
+    "ca_match": "preus?|tarif(?:a|es)",
+    "domain": "Billing",
+    "note": "Plan pricing page"
+  },
+  {
+    "en": "Attachment",
+    "es-ES": "Archivo adjunto",
+    "ca-ES": "Fitxer adjunt",
+    "es_match": "(?:archivos?\\s+)?adjuntos?",
+    "ca_match": "(?:fitxers?\\s+)?adjunts?",
+    "domain": "Content",
+    "note": "Email/chat file attachment"
+  },
+  {
+    "en": "Spreadsheet",
+    "es-ES": "Hoja de cálculo",
+    "ca-ES": "Full de càlcul",
+    "es_match": "hojas?\\s+de\\s+cálculo",
+    "ca_match": "fulls?\\s+de\\s+càlcul",
+    "domain": "Content",
+    "note": "Document type"
+  },
+  {
+    "en": "Bookmark",
+    "es-ES": "Marcador",
+    "ca-ES": "Adreça d'interès",
+    "es_match": "marcador(?:es)?",
+    "ca_match": "adre(?:ça|ces)\\s+d['’]interès|marcadors?",
+    "domain": "Content",
+    "note": "Softcatalà prefers 'adreça d'interès' / 'marcador'"
+  },
+  {
+    "en": "Trash",
+    "es-ES": "Papelera",
+    "ca-ES": "Paperera",
+    "es_match": "papelera",
+    "ca_match": "paperera",
+    "domain": "Content",
+    "note": "Deleted items folder"
+  },
+  {
+    "en": "Archive",
+    "es-ES": "Archivar",
+    "ca-ES": "Arxiva",
+    "es_match": "archiv(?:ar|a|ado|ada|o)",
+    "ca_match": "arxiv(?:a|ar|at|ada|u)",
+    "domain": "Content",
+    "note": "CA uses -x- in 'arxiva'"
+  },
+  {
+    "en": "Preview",
+    "es-ES": "Vista previa",
+    "ca-ES": "Previsualització",
+    "es_match": "vista\\s+previa|previsualiz(?:ar|ación)",
+    "ca_match": "previsualitz(?:a|ar|ació)|vista\\s+prèvia",
+    "domain": "Content",
+    "note": "Content preview action"
+  },
+  {
+    "en": "Help center",
+    "es-ES": "Centro de ayuda",
+    "ca-ES": "Centre d'ajuda",
+    "es_match": "centro\\s+de\\s+ayuda",
+    "ca_match": "centre\\s+d['’]ajuda",
+    "domain": "Support",
+    "note": "Self-service documentation hub"
+  },
+  {
+    "en": "Knowledge base",
+    "es-ES": "Base de conocimientos",
+    "ca-ES": "Base de coneixement",
+    "es_match": "base\\s+de\\s+conocimientos?",
+    "ca_match": "base\\s+de\\s+coneixements?",
+    "domain": "Support",
+    "note": "Support documentation repository"
+  },
+  {
+    "en": "Troubleshooting",
+    "es-ES": "Solución de problemas",
+    "ca-ES": "Resolució de problemes",
+    "es_match": "(?:solución|resolución)\\s+de\\s+problemas",
+    "ca_match": "resolució\\s+de\\s+problemes",
+    "domain": "Support",
+    "note": "Diagnostic help section"
+  },
+  {
+    "en": "Onboarding",
+    "es-ES": "Primeros pasos",
+    "ca-ES": "Primers passos",
+    "es_match": "primeros\\s+pasos|incorporación",
+    "ca_match": "primers\\s+passos|incorporació",
+    "domain": "Support",
+    "note": "Avoid untranslated 'onboarding' in end-user UI"
+  },
+  {
+    "en": "Assistant",
+    "es-ES": "Asistente",
+    "ca-ES": "Assistent",
+    "es_match": "asistentes?",
+    "ca_match": "assistents?",
+    "domain": "Support",
+    "note": "Double s in CA 'assistent'"
+  },
+  {
+    "en": "Thread",
+    "es-ES": "Hilo",
+    "ca-ES": "Fil",
+    "es_match": "hilos?",
+    "ca_match": "fils?",
+    "domain": "Messaging",
+    "note": "Conversation thread"
+  },
+  {
+    "en": "Reply",
+    "es-ES": "Responder",
+    "ca-ES": "Respon",
+    "es_match": "respond(?:er|e)|respuestas?",
+    "ca_match": "respon(?:dre|s)?|respost(?:a|es)",
+    "domain": "Messaging",
+    "note": "Message reply action"
+  },
+  {
+    "en": "Mute",
+    "es-ES": "Silenciar",
+    "ca-ES": "Silencia",
+    "es_match": "silenci(?:ar|a|ado|ada)",
+    "ca_match": "silenci(?:a|ar|at|ada)",
+    "domain": "Messaging",
+    "note": "Notification muting"
+  },
+  {
+    "en": "Pinned",
+    "es-ES": "Fijado",
+    "ca-ES": "Fixat",
+    "es_match": "fijad(?:o|a|os|as)",
+    "ca_match": "fixa(?:t|da|ts|des)",
+    "domain": "Messaging",
+    "note": "Pinned message or thread"
   }
 ]
 

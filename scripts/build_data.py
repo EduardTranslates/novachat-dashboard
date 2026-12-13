@@ -113,7 +113,7 @@ def main() -> None:
     with (LQA_DIR / "extended_rules.json").open(encoding="utf-8") as f:
         extended_additions = json.load(f)
 
-    # Merge extended rules without mutating core rules
+    # Merge extended rules without mutating core rules (CIARA v1.1.1 parity)
     extended_rules = {
         **rules_raw,
         "castilianisms_ca": list(
@@ -122,10 +122,25 @@ def main() -> None:
                 + extended_additions.get("castilianisms_ca_extra", [])
             )
         ),
+        "contextual_castilianisms_ca": list(
+            rules_raw.get("contextual_castilianisms_ca", [])
+        ) + list(extended_additions.get("contextual_castilianisms_ca_extra", [])),
         "obsolete_diacritics_ca": list(
             dict.fromkeys(
                 rules_raw.get("obsolete_diacritics_ca", [])
                 + extended_additions.get("obsolete_diacritics_ca_extra", [])
+            )
+        ),
+        "catalan_ui_terms_in_es": list(
+            dict.fromkeys(
+                rules_raw.get("catalan_ui_terms_in_es", [])
+                + extended_additions.get("catalan_ui_terms_in_es_extra", [])
+            )
+        ),
+        "allow_identical": list(
+            dict.fromkeys(
+                rules_raw.get("allow_identical", [])
+                + extended_additions.get("allow_identical_extra", [])
             )
         ),
     }
@@ -176,7 +191,7 @@ def main() -> None:
             "content_type": d["content_type"].strip(),
             "string_id": d["string_id"].strip() or None,
             "source_or_reference": d["source_or_reference"].strip(),
-            "target_current": d["target_current"].strip(),
+            "target_current": d["target_current"],  # preserve literal leading/trailing spaces (D-023)
             "mqm_category": d["mqm_category"].strip(),
             "severity": d["severity"].strip(),
             "explanation": d["explanation"].strip(),

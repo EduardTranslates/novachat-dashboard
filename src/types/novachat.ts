@@ -108,13 +108,20 @@ export interface GlossaryEntry {
   domain?: string;
 }
 
+export interface ContextualRule {
+  id: string;
+  pattern: string;
+  suggestion?: string;
+  note?: string;
+}
+
 export interface LqaRules {
   gendered_terms: Record<string, string[]>;
   castilianisms_ca: string[];
+  contextual_castilianisms_ca?: ContextualRule[];
   obsolete_diacritics_ca: string[];
   catalan_ui_terms_in_es?: string[];
   allow_identical: string[];
-  gendered_address_terms?: Record<string, string[]>;
 }
 
 export interface SampleStringRow {
@@ -136,6 +143,10 @@ export interface LqaIssue {
   target: string;
 }
 
+export interface LqaConsolidatedDefect extends LqaIssue {
+  signals: string[];
+}
+
 export type LqaProfile = "core" | "extended";
 
 export interface LqaCheckResponse {
@@ -149,13 +160,20 @@ export interface LqaCheckResponse {
   flagged_strings: number;
   clean_strings: number;
   issue_count: number;
+  defect_count?: number;
   by_severity: {
+    Critical: number;
+    Major: number;
+    Minor: number;
+  };
+  defect_by_severity?: {
     Critical: number;
     Major: number;
     Minor: number;
   };
   by_check: Record<string, number>;
   issues: LqaIssue[];
+  defects?: LqaConsolidatedDefect[];
   error?: string;
 }
 

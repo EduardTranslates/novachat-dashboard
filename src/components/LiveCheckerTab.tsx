@@ -21,7 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { LocaleBadge, SeverityBadge, VerdictBadge } from "./Badges";
-import { runLocalLqaFallback } from "@/lib/lqaFallback";
+import { auditWithFallback, codePointLength } from "@/lib/lqaFallback";
 import type {
   GlossaryEntry,
   LqaCheckResponse,
@@ -87,9 +87,66 @@ const CHECK_EXPLANATIONS: Record<string, string> = {
     "Spanish lexical interference inside Catalan UI — one of the most frequent real-world ES→CA localization defects.",
   double_space:
     "Consecutive spaces in target text; usually a sign of unpolished manual editing in a TMS.",
+  missing_translation:
+    "Target string is empty or whitespace-only; requires explicit client evidence to waive.",
+  catalan_in_es:
+    "Catalan UI or product term leaking into Peninsular Spanish copy (bidirectional interference check).",
   edge_whitespace:
     "Leading or trailing space can break button centering and inline UI alignment.",
 };
+
+function renderVisibleWhitespace(text: string, highlightAllSpaces = false) {
+  if (text.length === 0) {
+    return (
+      <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 text-[11px] font-mono">
+        [empty]
+      </span>
+    );
+  }
+  const hasEdgeOrDouble =
+    highlightAllSpaces ||
+    text !== text.trim() ||
+    text.includes("  ") ||
+    text.includes("\t") ||
+    text.includes("\n");
+  if (!hasEdgeOrDouble) return text;
+  return text.split(/([ \t\n])/).map((part, idx) => {
+    if (part === " ") {
+      return (
+        <span
+          key={idx}
+          title="Space"
+          className="px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ␠
+        </span>
+      );
+    }
+    if (part === "\t") {
+      return (
+        <span
+          key={idx}
+          title="Tab"
+          className="px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ⇥
+        </span>
+      );
+    }
+    if (part === "\n") {
+      return (
+        <span
+          key={idx}
+          title="Line break"
+          className="px-0.5 rounded bg-amber-500/20 text-amber-300 font-mono"
+        >
+          ↵
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
 
 export function LiveCheckerTab({
   glossary,
@@ -130,7 +187,7 @@ export function LiveCheckerTab({
       {
         id: "EXT-CA",
         label: "Extended SaaS Terms (CA)",
-        tag: "ca-ES · Extended 56",
+        tag: "ca-ES · Extended 104",
         locale: "ca-ES",
         max_chars: "90",
         source: "Download the file and update your password.",
@@ -190,10 +247,14 @@ export function LiveCheckerTab({
   const [source, setSource] = useState<string>("Settings");
   const [target, setTarget] = useState<string>("Configuración");
 
+  const [singleError, setSingleError] = useState("");
+  const [batchError, setBatchError] = useState("");
+  const requestId = React.useRef(0);
   const [singleLoading, setSingleLoading] = useState(false);
   const [singleResult, setSingleResult] = useState<LqaCheckResponse | null>(
     null
   );
+  const [lastAuditedSig, setLastAuditedSig] = useState<string>("");
 
   // Layer 2 AI Semantic Audit & Translation state
   const [aiAuditLoading, setAiAuditLoading] = useState(false);
@@ -232,28 +293,14 @@ export function LiveCheckerTab({
           }
         | { mode: "batch"; profile: LqaProfile }
     ): Promise<LqaCheckResponse> => {
-      try {
-        const res = await fetch("/api/lqa_check", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const json = (await res.json()) as LqaCheckResponse;
-        if (!json || typeof json.ok !== "boolean") {
-          throw new Error("Invalid response shape");
-        }
-        return json;
-      } catch {
-        const rows =
-          payload.mode === "batch" ? sampleStrings : [payload.row];
-        const g =
-          payload.profile === "extended" ? extendedGlossary : glossary;
-        const r = payload.profile === "extended" ? extendedRules : rules;
-        return runLocalLqaFallback(rows, g, r, payload.profile);
-      }
+      const extended = payload.profile === "extended";
+      return auditWithFallback(
+        payload.mode === "batch" ? sampleStrings : [payload.row],
+        extended ? extendedGlossary : glossary,
+        extended ? extendedRules : rules,
+        payload.profile,
+        payload.mode
+      );
     },
     [glossary, extendedGlossary, rules, extendedRules, sampleStrings]
   );
@@ -283,24 +330,41 @@ export function LiveCheckerTab({
             target,
             max_chars: maxChars,
           };
+      const id = ++requestId.current;
       setSingleLoading(true);
-      const data = await callLqaEndpoint({
-        mode: "single",
-        profile: chosenProfile,
-        row: rowToRun,
-      });
-      setSingleResult(data);
-      setSingleLoading(false);
+      setSingleError("");
+      setSingleResult(null);
+      try {
+        const data = await callLqaEndpoint({
+          mode: "single", profile: chosenProfile, row: rowToRun,
+        });
+        if (id !== requestId.current) return;
+        setSingleResult(data);
+        setLastAuditedSig(JSON.stringify([
+          chosenProfile, rowToRun.locale, rowToRun.source, rowToRun.target, rowToRun.max_chars,
+        ]));
+      } catch (error) {
+        if (id === requestId.current) {
+          setSingleError(error instanceof Error ? error.message : "Audit failed.");
+        }
+      } finally {
+        if (id === requestId.current) setSingleLoading(false);
+      }
     },
     [callLqaEndpoint, profile, stringId, locale, source, target, maxChars]
   );
 
   const runBatchAudit = useCallback(async () => {
     setBatchLoading(true);
-    // Batch always runs with "core" profile to guarantee exact 14/14 parity with qa_report.csv
-    const data = await callLqaEndpoint({ mode: "batch", profile: "core" });
-    setBatchResult(data);
-    setBatchLoading(false);
+    setBatchError("");
+    try {
+      setBatchResult(await callLqaEndpoint({ mode: "batch", profile: "core" }));
+    } catch (error) {
+      setBatchResult(null);
+      setBatchError(error instanceof Error ? error.message : "Batch audit failed.");
+    } finally {
+      setBatchLoading(false);
+    }
   }, [callLqaEndpoint]);
 
   const runAiTranslate = useCallback(async () => {
@@ -387,10 +451,10 @@ export function LiveCheckerTab({
   }, []);
 
   useEffect(() => {
-    if (mode === "batch" && !batchResult && !batchLoading) {
+    if (mode === "batch" && !batchResult && !batchLoading && !batchError) {
       void runBatchAudit();
     }
-  }, [mode, batchResult, batchLoading, runBatchAudit]);
+  }, [mode, batchResult, batchLoading, batchError, runBatchAudit]);
 
   const loadPreset = (p: PresetExample) => {
     const nextProfile = p.profile ?? profile;
@@ -437,7 +501,9 @@ export function LiveCheckerTab({
 
   const numericLimit = Number.parseInt(maxChars, 10);
   const hasLimit = Number.isFinite(numericLimit) && numericLimit > 0;
-  const isOverLimit = hasLimit && target.length > numericLimit;
+  const isOverLimit = hasLimit && codePointLength(target) > numericLimit;
+  const currentSig = JSON.stringify([profile, locale, source, target, maxChars]);
+  const isSingleStale = Boolean(singleResult && lastAuditedSig && lastAuditedSig !== currentSig);
 
   const issuesByRowId = useMemo(() => {
     const map: Record<string, LqaIssue[]> = {};
@@ -491,7 +557,7 @@ export function LiveCheckerTab({
         />
         {isPy
           ? `Python ${res.python_version} · ${
-              res.profile === "extended" ? "Extended (56 terms)" : "Core (6 terms)"
+              res.profile === "extended" ? `Extended (${res.glossary_terms ?? extendedGlossary.length} terms)` : "Core (6 terms)"
             } · ${res.elapsed_ms} ms`
           : `Local TS mirror · ${res.elapsed_ms} ms`}
       </span>
@@ -515,8 +581,8 @@ export function LiveCheckerTab({
             <code className="px-1.5 py-0.5 rounded bg-navy-950 border border-navy-700 text-sky-200 text-xs">
               lqa_checks.py
             </code>{" "}
-            (Layer 1: 8 deterministic Python rules with either the 6-term Core
-            or 56-term Extended SaaS &amp; Support glossary), then optionally
+            (Layer 1: 10 deterministic Python rules harmonized with CIARA v1.1.1 — 6-term Core
+            or 104-term Extended SaaS &amp; Support glossary), then optionally
             run an AI Semantic &amp; Grammar Audit (Layer 2) for calques and
             meaning reversals.
           </p>
@@ -567,6 +633,8 @@ export function LiveCheckerTab({
                     type="button"
                     onClick={() => {
                       setProfile("core");
+                      setAiAuditResult(null);
+                      setAiError(null);
                       void runSingleCheck({
                         id: stringId || "CUSTOM",
                         locale,
@@ -582,12 +650,14 @@ export function LiveCheckerTab({
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    NovaChat Core (6)
+                    Historical Core (6)
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setProfile("extended");
+                      setAiAuditResult(null);
+                      setAiError(null);
                       void runSingleCheck({
                         id: stringId || "CUSTOM",
                         locale,
@@ -663,6 +733,8 @@ export function LiveCheckerTab({
                           onClick={() => {
                             setLocale(loc);
                             setActivePresetId("");
+                            setAiAuditResult(null);
+                            setAiError(null);
                           }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors ${
                             locale === loc
@@ -696,6 +768,8 @@ export function LiveCheckerTab({
                         onChange={(e) => {
                           setMaxChars(e.target.value);
                           setActivePresetId("");
+                          setAiAuditResult(null);
+                          setAiError(null);
                         }}
                         placeholder="No limit"
                         className="w-24 rounded-xl border border-navy-700 bg-navy-900 px-3 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
@@ -707,7 +781,7 @@ export function LiveCheckerTab({
                             : "bg-navy-900 text-slate-400 border-navy-700"
                         }`}
                       >
-                        {target.length}
+                        {codePointLength(target)}
                         {hasLimit ? ` / ${numericLimit}` : " chars"}
                       </span>
                     </div>
@@ -744,6 +818,8 @@ export function LiveCheckerTab({
                     onChange={(e) => {
                       setSource(e.target.value);
                       setActivePresetId("");
+                      setAiAuditResult(null);
+                      setAiError(null);
                     }}
                     placeholder="e.g. Download the file and update your password."
                     className="w-full rounded-xl border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500 font-mono"
@@ -772,6 +848,8 @@ export function LiveCheckerTab({
                     onChange={(e) => {
                       setTarget(e.target.value);
                       setActivePresetId("");
+                      setAiAuditResult(null);
+                      setAiError(null);
                     }}
                     placeholder={
                       locale === "ca-ES"
@@ -793,7 +871,11 @@ export function LiveCheckerTab({
                     setSource("");
                     setTarget("");
                     setMaxChars("");
+                    requestId.current++;
+                    setSingleLoading(false);
+                    setSingleError("");
                     setSingleResult(null);
+                    setLastAuditedSig("");
                     setAiAuditResult(null);
                     setAiError(null);
                   }}
@@ -820,7 +902,7 @@ export function LiveCheckerTab({
 
                   <button
                     type="submit"
-                    disabled={singleLoading || (!source && !target)}
+                    disabled={singleLoading}
                     className="inline-flex items-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-navy-950 font-semibold px-4 py-2 text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition-all"
                   >
                     {singleLoading ? (
@@ -839,12 +921,30 @@ export function LiveCheckerTab({
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    Layer 1 · Python Deterministic Output
+                    Layer 1 · Deterministic Output
                   </span>
                   {renderEnginePill(singleResult)}
                 </div>
 
-                {!singleResult ? (
+                {isSingleStale && (
+                  <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                      Inputs edited since last audit — previous result is outdated.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void runSingleCheck()}
+                      className="rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 px-2.5 py-1 text-[11px] font-semibold text-amber-100 shrink-0"
+                    >
+                      Re-run
+                    </button>
+                  </div>
+                )}
+
+                {singleError ? (
+                  <p role="alert" className="text-sm text-rose-200">{singleError}</p>
+                ) : !singleResult ? (
                   <div className="rounded-xl border border-dashed border-navy-600 bg-navy-900/50 p-8 text-center text-xs text-slate-400">
                     Enter a source and target string (or select a preset above)
                     and click <strong className="text-slate-200">Run Python LQA</strong>.
@@ -856,7 +956,7 @@ export function LiveCheckerTab({
                       PASS · 0 mechanical issues detected
                     </div>
                     <p className="text-xs text-emerald-100/80 leading-relaxed">
-                      All 8 deterministic Python rules passed for{" "}
+                      All 10 deterministic Python rules passed for{" "}
                       <span className="font-mono">{locale}</span>. Click{" "}
                       <strong className="text-violet-200">
                         AI Semantic Audit (Layer 2)
@@ -866,30 +966,41 @@ export function LiveCheckerTab({
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className={`space-y-3 transition-opacity ${isSingleStale ? "opacity-55" : ""}`}>
                     <div className="rounded-xl border border-rose-500/35 bg-rose-500/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-rose-200 font-semibold text-sm">
                         <XCircle className="h-4 w-4 text-rose-400 shrink-0" />
-                        FAIL · {singleResult.issue_count}{" "}
-                        {singleResult.issue_count === 1 ? "issue" : "issues"}{" "}
-                        flagged
+                        {(() => {
+                          const defCount = singleResult.defect_count ?? singleResult.issue_count;
+                          const consolidated = defCount !== singleResult.issue_count;
+                          return (
+                            <>
+                              FAIL · {defCount} {defCount === 1 ? "defect" : "defects"}
+                              {consolidated ? (
+                                <span className="text-xs font-mono font-normal text-rose-300/80">
+                                  ({singleResult.issue_count} signals)
+                                </span>
+                              ) : null}
+                            </>
+                          );
+                        })()}
                       </div>
                       <div className="flex items-center gap-2 text-xs font-mono">
-                        {singleResult.by_severity.Major > 0 && (
+                        {(singleResult.defect_by_severity?.Major ?? singleResult.by_severity.Major) > 0 && (
                           <span className="text-amber-300">
-                            {singleResult.by_severity.Major} Major
+                            {singleResult.defect_by_severity?.Major ?? singleResult.by_severity.Major} Major
                           </span>
                         )}
-                        {singleResult.by_severity.Minor > 0 && (
+                        {(singleResult.defect_by_severity?.Minor ?? singleResult.by_severity.Minor) > 0 && (
                           <span className="text-sky-300">
-                            {singleResult.by_severity.Minor} Minor
+                            {singleResult.defect_by_severity?.Minor ?? singleResult.by_severity.Minor} Minor
                           </span>
                         )}
                       </div>
                     </div>
 
                     <div className="space-y-2.5">
-                      {singleResult.issues.map((iss, idx) => (
+                      {(singleResult.defects ?? singleResult.issues.map((i) => ({ ...i, signals: [i.check] }))).map((iss, idx) => (
                         <div
                           key={`${iss.check}-${idx}`}
                           className="rounded-xl border border-navy-700 bg-navy-900/80 p-3.5 space-y-1.5"
@@ -899,6 +1010,15 @@ export function LiveCheckerTab({
                               <code className="px-2 py-0.5 rounded bg-navy-950 border border-navy-700 text-xs font-mono font-semibold text-sky-300">
                                 {iss.check}
                               </code>
+                              {iss.signals.slice(1).map((sig) => (
+                                <code
+                                  key={sig}
+                                  title="Consolidated corroborating signal"
+                                  className="px-1.5 py-0.5 rounded bg-navy-950/70 border border-navy-700/80 text-[11px] font-mono text-slate-400"
+                                >
+                                  + {sig}
+                                </code>
+                              ))}
                               <SeverityBadge severity={iss.severity} />
                             </div>
                             <span className="text-[11px] text-slate-400">
@@ -908,6 +1028,11 @@ export function LiveCheckerTab({
                           <p className="text-sm font-medium text-white">
                             {iss.message}
                           </p>
+                          {(iss.check === "edge_whitespace" || iss.check === "double_space" || iss.check === "missing_translation") && (
+                            <div className="rounded-lg bg-navy-950/80 border border-navy-700/80 px-2.5 py-1.5 text-xs font-mono text-slate-200 whitespace-pre-wrap">
+                              {renderVisibleWhitespace(iss.target, true)}
+                            </div>
+                          )}
                           {CHECK_EXPLANATIONS[iss.check] && (
                             <p className="text-xs text-slate-400 leading-relaxed">
                               {CHECK_EXPLANATIONS[iss.check]}
@@ -1051,14 +1176,17 @@ export function LiveCheckerTab({
                   </div>
                   <div className="rounded-xl border border-navy-700 bg-navy-900/70 p-3.5">
                     <div className="text-[11px] uppercase tracking-wider text-slate-400">
-                      Issues Detected
+                      Defects (Signals)
                     </div>
                     <div className="mt-1 text-2xl font-bold font-mono text-rose-300">
-                      {batchResult.issue_count}
+                      {batchResult.defect_count ?? batchResult.issue_count}{" "}
+                      <span className="text-sm font-normal text-slate-400">
+                        ({batchResult.issue_count} signals)
+                      </span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
-                      {batchResult.by_severity.Major} Major ·{" "}
-                      {batchResult.by_severity.Minor} Minor
+                      {batchResult.defect_by_severity?.Major ?? batchResult.by_severity.Major} Major ·{" "}
+                      {batchResult.defect_by_severity?.Minor ?? batchResult.by_severity.Minor} Minor
                     </div>
                   </div>
                   <div className="rounded-xl border border-navy-700 bg-navy-900/70 p-3.5">
@@ -1128,7 +1256,9 @@ export function LiveCheckerTab({
             )}
           </div>
 
-          {batchLoading && !batchResult ? (
+          {batchError ? (
+            <p role="alert" className="text-sm text-rose-200">{batchError}</p>
+          ) : !batchResult ? (
             <div className="rounded-2xl border border-navy-700 bg-navy-800/70 p-10 text-center text-sm text-slate-300 flex items-center justify-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
               Running lqa_checks.py on 20 strings...
@@ -1157,7 +1287,7 @@ export function LiveCheckerTab({
                           {row.context}
                         </span>
                         <span className="text-[11px] font-mono text-slate-500">
-                          {row.target.length}/{row.max_chars} chars
+                          {codePointLength(row.target)}/{row.max_chars} chars
                         </span>
                       </div>
 
@@ -1199,11 +1329,9 @@ export function LiveCheckerTab({
                           Target ({row.locale})
                         </div>
                         <div className="font-mono text-white whitespace-pre-wrap">
-                          {row.target}
-                          {row.target !== row.target.trim() && (
-                            <span className="ml-1 px-1 rounded bg-amber-500/20 text-amber-300 text-[10px]">
-                              [trailing space]
-                            </span>
+                          {renderVisibleWhitespace(
+                            row.target,
+                            rowIssues.some((i) => i.check === "edge_whitespace" || i.check === "double_space")
                           )}
                         </div>
                       </div>
