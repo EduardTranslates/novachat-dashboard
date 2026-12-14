@@ -31,7 +31,10 @@ jobs:
           node-version: "26"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Execute TypeScript fallback and compare with Python
+        run: npm run test:parity
 
       - name: Lint and production build
         run: |
